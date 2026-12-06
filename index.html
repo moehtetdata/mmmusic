@@ -81,6 +81,9 @@ header{position:sticky;top:0;z-index:40;background:#000;padding:14px 0 10px}
 .song.active .rank .r-eq{display:inline-flex}
 .song.active:not(.playing) .rank .r-play{display:inline}
 .song.active:not(.playing) .rank .r-eq{display:none}
+.artist-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:16px 8px 4px}
+.artist-h .ah-name{font-size:17px;font-weight:800;color:#fff}
+.artist-h .ah-count{font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}
 .r-eq{align-items:flex-end;gap:2px;height:14px}
 .r-eq i{width:3px;background:var(--green);animation:eq .9s ease-in-out infinite;transform-origin:bottom}
 .r-eq i:nth-child(1){height:60%}
@@ -519,16 +522,28 @@ function renderList(list){
     el.innerHTML='<div class="state">'+(q?t('notFound',{q:esc(q)}):(onlyDownloaded?t('noDl'):t('empty')))+'</div>';
     return;
   }
-  el.innerHTML=list.map(function(s,i){
-    var dl=isDownloaded(s.id);
-    var act=s.id===currentId;
-    return '<div class="song'+(act?' active':'')+(act&&!audio.paused?' playing':'')+'" data-id="'+esc(s.id)+'" onclick="onRowTap(event,\''+esc(s.id)+'\')">'
-      +'<span class="rank"><span class="r-num">'+(i+1)+'</span><span class="r-play">▶</span><span class="r-eq"><i></i><i></i><i></i></span></span>'
-      +coverHtml(s,'cover')
-      +'<div class="meta"><div class="t">'+esc(s.title||'Untitled')+'</div><div class="a">'+esc(s.artist||'—')+'</div></div>'
-      +'<span class="dur" data-dur="'+esc(s.id)+'">--:--</span>'
-      +'<button class="icbtn dl'+(dl?' done':'')+'" data-dl="'+esc(s.id)+'" onclick="onDownloadTap(event,\''+esc(s.id)+'\')" aria-label="Download">'+(dl?'✓':DL_SVG)+'</button>'
-      +'</div>';
+  /* Group by artist (same artist name = one group), in order of first appearance.
+     Rank numbers restart at 1 inside each artist group. */
+  var groups=[],byArtist={};
+  list.forEach(function(s){
+    var a=((s.artist||'—')+'').trim()||'—';
+    if(!byArtist[a]){byArtist[a]=[];groups.push(a);}
+    byArtist[a].push(s);
+  });
+  el.innerHTML=groups.map(function(a){
+    var songs=byArtist[a];
+    var rows=songs.map(function(s,i){
+      var dl=isDownloaded(s.id);
+      var act=s.id===currentId;
+      return '<div class="song'+(act?' active':'')+(act&&!audio.paused?' playing':'')+'" data-id="'+esc(s.id)+'" onclick="onRowTap(event,\''+esc(s.id)+'\')">'
+        +'<span class="rank"><span class="r-num">'+(i+1)+'</span><span class="r-play">▶</span><span class="r-eq"><i></i><i></i><i></i></span></span>'
+        +coverHtml(s,'cover')
+        +'<div class="meta"><div class="t">'+esc(s.title||'Untitled')+'</div><div class="a">'+esc(s.artist||'—')+'</div></div>'
+        +'<span class="dur" data-dur="'+esc(s.id)+'">--:--</span>'
+        +'<button class="icbtn dl'+(dl?' done':'')+'" data-dl="'+esc(s.id)+'" onclick="onDownloadTap(event,\''+esc(s.id)+'\')" aria-label="Download">'+(dl?'✓':DL_SVG)+'</button>'
+        +'</div>';
+    }).join('');
+    return '<div class="artist-h"><span class="ah-name">'+esc(a)+'</span><span class="ah-count">'+songs.length+' '+t('songs')+'</span></div>'+rows;
   }).join('');
 }
 /* isWaiting: the audio element is stalled waiting for data (slow network).

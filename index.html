@@ -150,6 +150,9 @@ header{position:sticky;top:0;z-index:40;background:#000;padding:14px 0 10px}
 .sheet-box{background:#242424;border-radius:24px 24px 0 0;width:100%;max-width:720px;padding:10px 12px calc(16px + env(safe-area-inset-bottom))}
 .sheet-box button{display:block;width:100%;border:0;background:none;color:#fff;font-family:inherit;font-size:15px;font-weight:700;text-align:left;padding:14px 10px;cursor:pointer;border-radius:10px}
 .sheet-box button:hover{background:#2a2a2a}
+.lang-row{display:flex;gap:8px;padding:6px 2px 10px}
+.lang-btn{flex:1;border:1px solid #3a3a3a!important;background:#1a1a1a!important;color:#fff!important;border-radius:10px!important;padding:11px 10px!important;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;text-align:center!important}
+.lang-btn.on{background:#1ed760!important;border-color:#1ed760!important;color:#000!important}
 /* Toast */
 .toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#fff;color:#111;font-size:13.5px;font-weight:700;padding:11px 18px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:120;max-width:92vw;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -167,7 +170,7 @@ footer{text-align:center;color:var(--muted2);font-size:12px;padding:18px 0 8px}
     <div class="hero-cover" id="heroCover">♪</div>
     <div class="hero-kicker">PLAYLIST</div>
     <h1 class="hero-title">MM Music</h1>
-    <p class="hero-desc">သီချင်းကောင်းများ စုစည်းမှု — နားထောင်ပါ၊ ဒေါင်းလုဒ်လုပ်ပြီး Offline နားထောင်ပါ</p>
+    <p class="hero-desc" id="heroDesc">သီချင်းကောင်းများ စုစည်းမှု — နားထောင်ပါ၊ ဒေါင်းလုဒ်လုပ်ပြီး Offline နားထောင်ပါ</p>
     <div class="hero-meta" id="heroMeta">0 သီချင်း</div>
     <div class="hero-tools">
       <button class="hero-play" id="heroPlay" aria-label="Play">▶</button>
@@ -181,20 +184,20 @@ footer{text-align:center;color:var(--muted2);font-size:12px;padding:18px 0 8px}
     <p id="libSub">Downloaded သီချင်းများ — 0 ပုဒ်</p>
   </section>
   <section class="shelf" id="shelfAll" style="display:none">
-    <div class="shelf-head"><h2>သီချင်းအားလုံး</h2><button class="showall" onclick="showAll('all')">Show all</button></div>
+    <div class="shelf-head"><h2 id="shelfAllTitle">သီချင်းအားလုံး</h2><button class="showall" onclick="showAll('all')">Show all</button></div>
     <div class="shelf-row" id="shelfAllRow"></div>
   </section>
   <section class="shelf" id="shelfDl" style="display:none">
-    <div class="shelf-head"><h2>Downloaded</h2><button class="showall" onclick="showAll('dl')">Show all</button></div>
+    <div class="shelf-head"><h2 id="shelfDlTitle">Downloaded</h2><button class="showall" onclick="showAll('dl')">Show all</button></div>
     <div class="shelf-row" id="shelfDlRow"></div>
   </section>
   <div class="list-head"><h2 id="listTitle">သီချင်းအားလုံး</h2></div>
   <div class="chips">
     <button class="chip" id="dlChip"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M6 11l6 6 6-6"/><path d="M4 21h16"/></svg> Downloaded <span class="cnt" id="dlCount"></span></button>
-    <button class="chip" id="allChip">🎵 သီချင်းအားလုံး <span class="cnt" id="allCount"></span></button>
+    <button class="chip" id="allChip"><span id="allChipLabel">🎵 သီချင်းအားလုံး</span> <span class="cnt" id="allCount"></span></button>
   </div>
-  <div id="songList"><div class="state">သီချင်းတွေ ယူနေတယ်…<br><small>ခဏစောင့်ပါ</small></div></div>
-  <footer>MM Music — Developer က သီချင်းတွေ ဖြည့်ပေးပါတယ်<br>Download လုပ်ထားတဲ့ သီချင်းတွေက App ထဲမှာပဲ သိမ်းထားတယ်</footer>
+  <div id="songList"><div class="state" id="loadingState">သီချင်းတွေ ယူနေတယ်…<br><small>ခဏစောင့်ပါ</small></div></div>
+  <footer id="footText">MM Music — Developer က သီချင်းတွေ ဖြည့်ပေးပါတယ်<br>Download လုပ်ထားတဲ့ သီချင်းတွေက App ထဲမှာပဲ သိမ်းထားတယ်</footer>
 </div></main>
 
 <div class="player" id="playerBar" style="display:none">
@@ -238,16 +241,20 @@ footer{text-align:center;color:var(--muted2);font-size:12px;padding:18px 0 8px}
     <button class="np-btn" id="npRepeat" aria-label="Repeat"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg><span class="rep1">1</span></button>
   </div>
   <div class="np-lyr">
-    <h3>Lyrics</h3>
+    <h3 id="npLyrHead">Lyrics</h3>
     <div class="np-lyr-text" id="npLyrText">Lyrics မရှိသေးဘူး</div>
   </div>
 </div>
 
 <div class="sheet" id="moreMenu" onclick="if(event.target===this)closeMore()">
   <div class="sheet-box">
-    <button onclick="location.href='editor.html'">🎵 Editor ဖွင့်မယ်</button>
-    <button onclick="aboutApp()">ℹ️ App အကြောင်း</button>
-    <button onclick="closeMore()">ပိတ်မယ်</button>
+    <div class="lang-row">
+      <button class="lang-btn on" id="langMy" onclick="setLang('my')">မြန်မာ</button>
+      <button class="lang-btn" id="langEn" onclick="setLang('en')">English</button>
+    </div>
+    <button id="moreEditor" onclick="location.href='editor.html'">🎵 Editor ဖွင့်မယ်</button>
+    <button id="moreAbout" onclick="aboutApp()">ℹ️ App အကြောင်း</button>
+    <button id="moreClose" onclick="closeMore()">ပိတ်မယ်</button>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -267,6 +274,77 @@ var repeatMode=0;
 var currentView='home';
 var metaQueue=[], metaBusy=false;
 var audio=document.getElementById('audio');
+
+/* ---------- Language: Myanmar / English ---------- */
+var LANG_KEY='mmm_lang_v1';
+var LANG='my';
+try{var _lg=localStorage.getItem(LANG_KEY);if(_lg==='en'||_lg==='my')LANG=_lg;}catch(e){}
+var I18N={
+my:{
+  searchPh:'ရှာရန်… သီချင်း / အဆိုတော်',
+  heroDesc:'သီချင်းကောင်းများ စုစည်းမှု — နားထောင်ပါ၊ ဒေါင်းလုဒ်လုပ်ပြီး Offline နားထောင်ပါ',
+  songs:'သီချင်း',noSongs:'သီချင်း မရှိသေးဘူး',allSongs:'သီချင်းအားလုံး',searchResults:'ရှာဖွေမှု ရလဒ်',
+  dlSongs:'Downloaded သီချင်းများ — {n} ပုဒ်',
+  loading:'သီချင်းတွေ ယူနေတယ်…<br><small>ခဏစောင့်ပါ</small>',
+  footer:'MM Music — Developer က သီချင်းတွေ ဖြည့်ပေးပါတယ်<br>Download လုပ်ထားတဲ့ သီချင်းတွေက App ထဲမှာပဲ သိမ်းထားတယ်',
+  noLyrics:'Lyrics မရှိသေးဘူး',editor:'🎵 Editor ဖွင့်မယ်',about:'ℹ️ App အကြောင်း',close:'ပိတ်မယ်',dlAll:'အားလုံး ဒေါင်းလုဒ်',
+  loadFail:'<b>သီချင်းတွေ မရသေးဘူး</b><br>Connection စစ်ပြီး ပြန်ဖွင့်ကြည့်ပါ',
+  notFound:'<b>ရှာမတွေ့ဘူး</b><br>"{q}" နဲ့ ကိုက်ညီတာ မရှိဘူး',
+  noDl:'<b>ဒေါင်းလုဒ်လုပ်ထားတာ မရှိသေးဘူး</b><br>သီချင်းတစ်ပုဒ်ရဲ့ ရွှေရောင် Download ခလုတ်ကို နှိပ်ပြီး ဒေါင်းလုဒ်လုပ်ပါ',
+  empty:'<b>သီချင်း မရှိသေးဘူး</b><br>Developer က သီချင်းတွေ ဖြည့်ပေးပါလိမ့်မယ်',
+  shuffleOn:'Shuffle ဖွင့်ပြီ',shuffleOff:'Shuffle ပိတ်ပြီ',repeatOff:'Repeat ပိတ်ပြီ',
+  offlineOnly:'Offline — ဒေါင်းလုဒ်လုပ်ထားတဲ့ သီချင်းပဲ ဖွင့်လို့ရပါတယ်',
+  noSongSel:'သီချင်း မရွေးရသေးဘူး',aboutToast:'MM Music — Developer က သီချင်းတွေ ဖြည့်ပေးပါတယ်',
+  dlRemoved:'ဒေါင်းလုဒ် ဖျက်ပြီးပြီ',downloading:'ဒေါင်းလုဒ် လုပ်နေတယ်…',
+  noCache:'ဒီ Browser က Offline သိမ်းလို့ မရဘူး',
+  dlDone:'✓ ဒေါင်းလုဒ်ပြီးပြီ — Offline နားထောင်လို့ရပြီ',
+  dlFail:'ဒေါင်းလုဒ် မရသေးဘူး — Connection စစ်ပြီး ပြန်နှိပ်ပါ',
+  allDl:'အားလုံး ဒေါင်းလုဒ်ပြီးသားပါ ✓',dlMany:'သီချင်း {n} ပုဒ် ဒေါင်းလုဒ်လုပ်နေတယ်…',allDone:'✓ အားလုံး ဒေါင်းလုဒ်ပြီးပြီ'
+},
+en:{
+  searchPh:'Search… songs / artists',
+  heroDesc:'A collection of great songs — listen, download and enjoy offline',
+  songs:'songs',noSongs:'No songs yet',allSongs:'All Songs',searchResults:'Search Results',
+  dlSongs:'Downloaded songs — {n}',
+  loading:'Loading songs…<br><small>Please wait</small>',
+  footer:'MM Music — The developer adds the songs<br>Downloaded songs are stored inside the app only',
+  noLyrics:'No lyrics yet',editor:'🎵 Open Editor',about:'ℹ️ About App',close:'Close',dlAll:'Download all',
+  loadFail:"<b>Couldn't load songs</b><br>Check your connection and reopen",
+  notFound:'<b>Not found</b><br>Nothing matches "{q}"',
+  noDl:"<b>Nothing downloaded yet</b><br>Tap a song's gold Download button to download it",
+  empty:'<b>No songs yet</b><br>The developer will add songs',
+  shuffleOn:'Shuffle on',shuffleOff:'Shuffle off',repeatOff:'Repeat off',
+  offlineOnly:'Offline — only downloaded songs can play',
+  noSongSel:'No song selected yet',aboutToast:'MM Music — The developer adds the songs',
+  dlRemoved:'Download removed',downloading:'Downloading…',
+  noCache:"This browser can't save for offline",
+  dlDone:'✓ Download done — you can listen offline',
+  dlFail:'Download failed — check connection and try again',
+  allDl:'All already downloaded ✓',dlMany:'Downloading {n} songs…',allDone:'✓ All downloads done'
+}};
+function t(k,vars){var s=(I18N[LANG]&&I18N[LANG][k])||I18N.my[k]||k;if(vars)for(var key in vars){s=s.split('{'+key+'}').join(vars[key]);}return s;}
+function setLang(l){if(l!=='my'&&l!=='en')return;LANG=l;try{localStorage.setItem(LANG_KEY,l);}catch(e){}applyLang();}
+function applyLang(){
+  document.documentElement.lang=(LANG==='my')?'my':'en';
+  $('q').placeholder=t('searchPh');
+  $('heroDesc').textContent=t('heroDesc');
+  $('heroAdd').title=t('dlAll');
+  $('shelfAllTitle').textContent=t('allSongs');
+  $('shelfDlTitle').textContent='Downloaded';
+  $('allChipLabel').textContent='🎵 '+t('allSongs');
+  $('footText').innerHTML=t('footer');
+  $('npLyrHead').textContent='Lyrics';
+  $('moreEditor').textContent=t('editor');
+  $('moreAbout').textContent=t('about');
+  $('moreClose').textContent=t('close');
+  $('langMy').classList.toggle('on',LANG==='my');
+  $('langEn').classList.toggle('on',LANG==='en');
+  if(allSongs.length){renderHero();applyFilter();}
+  else{var ls=$('loadingState');if(ls)ls.innerHTML=t('loading');}
+  var s=songById(currentId);
+  if(s&&!String(s.lyrics||'').trim())$('npLyrText').textContent=t('noLyrics');
+}
+
 
 /* ---------- helpers ---------- */
 function $(id){return document.getElementById(id);}
@@ -346,7 +424,7 @@ function jsonp(url,cb){
 function loadSongs(){
   jsonp(API,function(d){
     if(d&&d.ok&&Array.isArray(d.songs)){allSongs=d.songs;renderHero();applyFilter();}
-    else{$('songList').innerHTML='<div class="state"><b>သီချင်းတွေ မရသေးဘူး</b><br>Connection စစ်ပြီး ပြန်ဖွင့်ကြည့်ပါ</div>';}
+    else{$('songList').innerHTML='<div class="state">'+t('loadFail')+'</div>';}
   });
 }
 
@@ -380,7 +458,7 @@ function renderShelves(){
   $('shelfDlRow').innerHTML=dls.map(cardHtml).join('');
 }
 function renderHero(){
-  $('heroMeta').textContent=allSongs.length?allSongs.length+' သီချင်း':'သီချင်း မရှိသေးဘူး';
+  $('heroMeta').textContent=allSongs.length?allSongs.length+' '+t('songs'):t('noSongs');
   var first=allSongs[0];
   var c=first?coverUrl(first.cover):'';
   $('heroCover').innerHTML=c?'<img src="'+esc(c)+'" alt="" onerror="this.remove()">♪':'♪';
@@ -398,15 +476,15 @@ function applyFilter(){
   var q=($('q').value||'').trim();
   $('shelfAll').style.display=(!q&&!onlyDownloaded&&allSongs.length)?'':'none';
   $('shelfDl').style.display=(!q&&$('shelfDlRow').children.length>0)?'':'none';
-  $('listTitle').textContent=onlyDownloaded?'Downloaded':(q?'ရှာဖွေမှု ရလဒ်':'သီချင်းအားလုံး');
-  $('libSub').textContent='Downloaded သီချင်းများ — '+dl+' ပုဒ်';
+  $('listTitle').textContent=onlyDownloaded?'Downloaded':(q?t('searchResults'):t('allSongs'));
+  $('libSub').textContent=t('dlSongs',{n:dl});
   queueMeta();
 }
 function renderList(list){
   var el=$('songList');
   if(!list.length){
     var q=($('q').value||'').trim();
-    el.innerHTML='<div class="state">'+(q?'<b>ရှာမတွေ့ဘူး</b><br>"'+esc(q)+'" နဲ့ ကိုက်ညီတာ မရှိဘူး':(onlyDownloaded?'<b>ဒေါင်းလုဒ်လုပ်ထားတာ မရှိသေးဘူး</b><br>သီချင်းတစ်ပုဒ်ရဲ့ ရွှေရောင် Download ခလုတ်ကို နှိပ်ပြီး ဒေါင်းလုဒ်လုပ်ပါ':'<b>သီချင်း မရှိသေးဘူး</b><br>Developer က သီချင်းတွေ ဖြည့်ပေးပါလိမ့်မယ်'))+'</div>';
+    el.innerHTML='<div class="state">'+(q?t('notFound',{q:esc(q)}):(onlyDownloaded?t('noDl'):t('empty')))+'</div>';
     return;
   }
   el.innerHTML=list.map(function(s,i){
@@ -501,7 +579,7 @@ function playSong(id){
   $('npArtist').textContent=s.artist||'—';
   $('npCover').innerHTML=c?'<img src="'+esc(c)+'" alt="" onerror="this.remove()">♪':'♪';
   var l=String(s.lyrics||'').replace(/^\s+|\s+$/g,'');
-  $('npLyrText').textContent=l?l:'Lyrics မရှိသေးဘူး';
+  $('npLyrText').textContent=l?l:t('noLyrics');
   $('playerBar').style.display='block';
   $('tTot').textContent='--:--';
   updateRowStates();
@@ -528,7 +606,7 @@ function step(d){
   playSong(filtered[n2].id);
 }
 function heroPlay(){
-  if(!filtered.length){toast('သီချင်း မရှိသေးဘူး');return;}
+  if(!filtered.length){toast(t('noSongs'));return;}
   if(currentId===filtered[0].id){togglePlay();return;}
   playSong(filtered[0].id);
 }
@@ -536,10 +614,10 @@ function toggleShuffle(playRandom){
   shuffle=!shuffle;
   syncShuffleUI();
   if(shuffle){
-    toast('Shuffle ဖွင့်ပြီ');
+    toast(t('shuffleOn'));
     if(playRandom&&filtered.length){var n=Math.floor(Math.random()*filtered.length);playSong(filtered[n].id);}
   }else{
-    toast('Shuffle ပိတ်ပြီ');
+    toast(t('shuffleOff'));
   }
 }
 function cycleRepeat(){
@@ -547,7 +625,7 @@ function cycleRepeat(){
   var b=$('npRepeat');
   b.classList.toggle('on',repeatMode>0);
   b.classList.toggle('rep1',repeatMode===2);
-  toast(repeatMode===0?'Repeat ပိတ်ပြီ':repeatMode===1?'Repeat All':'Repeat One');
+  toast(repeatMode===0?t('repeatOff'):repeatMode===1?'Repeat All':'Repeat One');
 }
 function onRowTap(ev,id){
   if(ev.target&&ev.target.closest&&ev.target.closest('[data-dl]'))return;
@@ -617,7 +695,7 @@ audio.addEventListener('timeupdate',function(){
 audio.addEventListener('error',function(){
   isWaiting=false;syncPlayIcons();
   if(!navigator.onLine&&currentId&&!isDownloaded(currentId)){
-    toast('Offline — ဒေါင်းလုဒ်လုပ်ထားတဲ့ သီချင်းပဲ ဖွင့်လို့ရပါတယ်');
+    toast(t('offlineOnly'));
   }
 });
 $('btnPlay').addEventListener('click',function(ev){ev.stopPropagation();togglePlay();});
@@ -647,7 +725,7 @@ $('allChip').addEventListener('click',function(){onlyDownloaded=false;applyFilte
 /* ---------- Now Playing ---------- */
 function openNowPlaying(){
   var s=songById(currentId);
-  if(!s){toast('သီချင်း မရွေးရသေးဘူး');return;}
+  if(!s){toast(t('noSongSel'));return;}
   var c=coverUrl(s.cover);
   avgColor(c,function(col){
     $('npView').style.setProperty('--np-bg',col?('rgba('+col[0]+','+col[1]+','+col[2]+',0.85)'):'rgba(30,215,96,0.5)');
@@ -697,7 +775,7 @@ function showAll(which){
 /* ---------- more menu ---------- */
 function openMore(){$('moreMenu').classList.add('open');}
 function closeMore(){$('moreMenu').classList.remove('open');}
-function aboutApp(){closeMore();toast('MM Music — Developer က သီချင်းတွေ ဖြည့်ပေးပါတယ်');}
+function aboutApp(){closeMore();toast(t('aboutToast'));}
 
 /* ---------- download / offline ---------- */
 function onDownloadTap(ev,id){
@@ -712,10 +790,10 @@ function onDownloadTap(ev,id){
       caches.open(CACHE_NAME).then(function(c){return c.delete(url);}).catch(function(){});
     }
     updateRowStates();applyFilter();
-    toast('ဒေါင်းလုဒ် ဖျက်ပြီးပြီ');
+    toast(t('dlRemoved'));
     return;
   }
-  toast('ဒေါင်းလုဒ် လုပ်နေတယ်…');
+  toast(t('downloading'));
   var doCache=function(){
     return caches.open(CACHE_NAME).then(function(c){
       return fetchAudio(url).then(function(resp){
@@ -723,27 +801,27 @@ function onDownloadTap(ev,id){
       });
     });
   };
-  if(!('caches' in window)){toast('ဒီ Browser က Offline သိမ်းလို့ မရဘူး');return;}
+  if(!('caches' in window)){toast(t('noCache'));return;}
   doCache().then(function(){
     var list=getDownloaded();
     if(list.indexOf(id)<0)list.push(id);
     setDownloaded(list);
     updateRowStates();applyFilter();
-    toast('✓ ဒေါင်းလုဒ်ပြီးပြီ — Offline နားထောင်လို့ရပြီ');
+    toast(t('dlDone'));
   }).catch(function(){
-    toast('ဒေါင်းလုဒ် မရသေးဘူး — Connection စစ်ပြီး ပြန်နှိပ်ပါ');
+    toast(t('dlFail'));
   });
 }
 function downloadAll(){
-  if(!('caches' in window)){toast('ဒီ Browser က Offline သိမ်းလို့ မရဘူး');return;}
+  if(!('caches' in window)){toast(t('noCache'));return;}
   var list=filtered.slice();
   if(!list.length){toast('သီချင်း မရှိသေးဘူး');return;}
   var pending=list.filter(function(s){return !isDownloaded(s.id);});
-  if(!pending.length){toast('အားလုံး ဒေါင်းလုဒ်ပြီးသားပါ ✓');return;}
-  toast('သီချင်း '+pending.length+' ပုဒ် ဒေါင်းလုဒ်လုပ်နေတယ်…');
+  if(!pending.length){toast(t('allDl'));return;}
+  toast(t('dlMany',{n:pending.length}));
   var i=0;
   function next(){
-    if(i>=pending.length){applyFilter();toast('✓ အားလုံး ဒေါင်းလုဒ်ပြီးပြီ');return;}
+    if(i>=pending.length){applyFilter();toast(t('allDone'));return;}
     var s=pending[i++];
     var url=audioUrl(s.audio);
     caches.open(CACHE_NAME).then(function(c){return fetchAudio(url).then(function(r){return c.put(url,r);});}).then(function(){
@@ -762,6 +840,7 @@ try{
 
 /* ---------- boot ---------- */
 $('npDl').innerHTML=DL_SVG;
+applyLang();
 loadSongs();
 </script>
 </body>

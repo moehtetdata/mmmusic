@@ -557,6 +557,19 @@ function onCardTap(id){
   if(id===currentId){togglePlay();}else{playSong(id);}
 }
 /* ---------- Media Session: show the song in the phone's notification bar ---------- */
+function setMSHandler(action,fn){
+  if(!('mediaSession' in navigator))return;
+  try{navigator.mediaSession.setActionHandler(action,fn);}catch(e){}
+}
+function setupMediaSession(){
+  /* Each handler set on its own: if one action is unsupported on this
+     browser, the others must still register (a single try/catch around
+     all four would drop the rest after the first failure). */
+  setMSHandler('play',function(){audio.play().catch(function(){});});
+  setMSHandler('pause',function(){audio.pause();});
+  setMSHandler('previoustrack',function(){step(-1);});
+  setMSHandler('nexttrack',function(){step(1);});
+}
 function updateMediaSession(){
   if(!('mediaSession' in navigator))return;
   var s=songById(currentId);
@@ -573,17 +586,11 @@ function updateMediaSession(){
     });
     navigator.mediaSession.playbackState=audio.paused?'paused':'playing';
   }catch(e){}
+  /* Re-assert the track buttons whenever the notification refreshes:
+     Chrome greys out Previous/Next if their handlers are not registered
+     at the moment the card is shown. */
+  setupMediaSession();
 }
-function setupMediaSession(){
-  if(!('mediaSession' in navigator))return;
-  try{
-    navigator.mediaSession.setActionHandler('play',function(){audio.play().catch(function(){});});
-    navigator.mediaSession.setActionHandler('pause',function(){audio.pause();});
-    navigator.mediaSession.setActionHandler('previoustrack',function(){step(-1);});
-    navigator.mediaSession.setActionHandler('nexttrack',function(){step(1);});
-  }catch(e){}
-}
-setupMediaSession();
 audio.addEventListener('play',function(){syncPlayIcons();updateRowStates();updateMediaSession();});
 audio.addEventListener('pause',function(){isWaiting=false;syncPlayIcons();updateRowStates();updateMediaSession();});
 audio.addEventListener('waiting',function(){isWaiting=true;syncPlayIcons();});

@@ -8,6 +8,13 @@ on:
     - cron: '*/5 * * * *'
   workflow_dispatch:
 
+# Only one sync runs at a time; later runs queue up instead of racing
+# each other to `git push` (a race caused run #8 to fail with
+# "rejected, fetch first" on 2026-12-06).
+concurrency:
+  group: sync-drive-songs
+  cancel-in-progress: false
+
 permissions:
   contents: write
 

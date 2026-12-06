@@ -125,6 +125,10 @@ def main():
     git("config", "user.email", "sync@mmmusic.local")
     git("add", "audio")
     git("commit", "-m", "Auto-host %d new song(s) on GitHub Pages" % len(changed))
+    # Rebase onto the latest main first: if another run (or a manual edit)
+    # pushed while this run was downloading, a plain push would be rejected
+    # ("fetch first") and the whole run would fail.
+    git("pull", "--rebase")
     git("push")
     print("pushed audio files")
     # Swap each entry to its Pages URL (add new, delete old).

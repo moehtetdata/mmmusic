@@ -25,6 +25,7 @@ self.addEventListener('activate', function (e) {
 function isAudioRequest(url) {
   return /\.mp3(\?|$)/i.test(url.pathname)
     || url.pathname.indexOf('/uc') > -1
+    || url.pathname.indexOf('/audio') === 0
     || url.hostname === 'drive.google.com'
     || url.hostname === 'docs.google.com'
     || url.hostname.indexOf('googleusercontent.com') > -1;

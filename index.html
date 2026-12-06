@@ -272,7 +272,38 @@ var audio=document.getElementById('audio');
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function driveId(u){var s=String(u||'').trim();var m=s.match(/\/file\/d\/([A-Za-z0-9_-]+)/)||s.match(/[?&]id=([A-Za-z0-9_-]+)/);if(m)return m[1];if(/^[A-Za-z0-9_-]{10,}$/.test(s))return s;return '';}
-function audioUrl(u){var id=driveId(u);if(id)return 'https://drive.google.com/uc?export=download&id='+id;return u||'';}
+var PROXY_AUDIO='https://mmmusic-proxy.vercel.app/audio?id=';
+function audioUrl(u){var id=driveId(u);if(id)return PROXY_AUDIO+id;return u||'';}
+/* Fetch a whole audio file in small Range chunks (the proxy serves at most
+   256 KB per response so a slow client never hits its time limit), then
+   combine the chunks into one Response for the offline cache. Only used
+   for proxy audio URLs; other hosts (iTunes, GitHub Pages) are fast
+   enough for a plain fetch. */
+function fetchFull(url){
+  var CH=262144;
+  var parts=[], start=0, total=null;
+  function next(){
+    return fetch(url,{headers:{'Range':'bytes='+start+'-'+(start+CH-1)}}).then(function(r){
+      if(r.status===200)return r; /* whole file at once (cache / no-range host) */
+      if(r.status!==206)throw new Error('dl '+r.status);
+      var cr=r.headers.get('Content-Range')||'';
+      var m=cr.match(/\/(\d+)/);
+      if(m)total=parseInt(m[1],10);
+      return r.arrayBuffer().then(function(buf){
+        parts.push(buf);
+        start+=buf.byteLength;
+        if(total!==null&&start>=total)return new Response(new Blob(parts,{type:'audio/mpeg'}));
+        if(buf.byteLength===0)return new Response(new Blob(parts,{type:'audio/mpeg'}));
+        return next();
+      });
+    });
+  }
+  return next();
+}
+function fetchAudio(url){
+  if(url.indexOf('mmmusic-proxy.vercel.app/audio')>-1)return fetchFull(url);
+  return fetch(url,{mode:'no-cors'});
+}
 function coverUrl(u){var id=driveId(u);if(id)return 'https://drive.google.com/thumbnail?id='+id+'&sz=w400';return u||'';}
 function fmt(t){if(!isFinite(t)||t==null)return '--:--';t=Math.floor(t);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0');}
 function toast(msg){var t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show');},2600);}
@@ -638,7 +669,7 @@ function onDownloadTap(ev,id){
   toast('ဒေါင်းလုဒ် လုပ်နေတယ်…');
   var doCache=function(){
     return caches.open(CACHE_NAME).then(function(c){
-      return fetch(url,{mode:'no-cors'}).then(function(resp){
+      return fetchAudio(url).then(function(resp){
         return c.put(url,resp);
       });
     });
@@ -666,7 +697,7 @@ function downloadAll(){
     if(i>=pending.length){applyFilter();toast('✓ အားလုံး ဒေါင်းလုဒ်ပြီးပြီ');return;}
     var s=pending[i++];
     var url=audioUrl(s.audio);
-    caches.open(CACHE_NAME).then(function(c){return fetch(url,{mode:'no-cors'}).then(function(r){return c.put(url,r);});}).then(function(){
+    caches.open(CACHE_NAME).then(function(c){return fetchAudio(url).then(function(r){return c.put(url,r);});}).then(function(){
       var l=getDownloaded();if(l.indexOf(s.id)<0)l.push(s.id);setDownloaded(l);updateRowStates();next();
     }).catch(function(){next();});
   }

@@ -1,7 +1,7 @@
 /* MM Music service worker — app shell cache + in-app offline audio.
    Downloads are stored in this Cache only; nothing is ever written to the
    device's Downloads folder or File Manager. */
-var CACHE_NAME = 'mmmusic-offline-v1';
+var CACHE_NAME = 'mmmusic-offline-v2';
 var SHELL = ['./', 'index.html', 'sw.js', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', function (e) {

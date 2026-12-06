@@ -288,6 +288,7 @@ var allSongs=[];
 var filtered=[];
 var currentId=null;
 var onlyDownloaded=false;
+var artistFilter=null;
 var shuffle=false;
 var repeatMode=0;
 var currentView='home';
@@ -468,6 +469,7 @@ function visibleSongs(){
   var q=($('q').value||'').trim().toLowerCase();
   var list=allSongs.filter(function(s){
     if(onlyDownloaded&&!isDownloaded(s.id))return false;
+    if(artistFilter&&((String(s.artist||'—').trim())!==artistFilter))return false;
     if(!q)return true;
     return (String(s.title||'').toLowerCase().indexOf(q)>-1)||(String(s.artist||'').toLowerCase().indexOf(q)>-1);
   });
@@ -487,8 +489,36 @@ function cardHtml(s){
     +'<div class="card-t">'+esc(s.title||'Untitled')+'</div>'
     +'<div class="card-a">'+esc(s.artist||'—')+'</div></div>';
 }
+function artistCardHtml(a,songs){
+  var first=songs[0];
+  var c=coverUrl(first.cover);
+  var img=c?'<img src="'+esc(c)+'" alt="" loading="lazy" onerror="this.remove()">':'';
+  var aq=a.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+  return '<div class="card" onclick="filterByArtist(\''+aq+'\')">'
+    +'<div class="card-cover">'+img+(c?'':'♪')+'</div>'
+    +'<div class="card-t">'+esc(a)+'</div>'
+    +'<div class="card-a">'+songs.length+' '+t('songs')+'</div></div>';
+}
+function filterByArtist(a){
+  artistFilter=a;
+  $('q').value='';
+  onlyDownloaded=false;
+  applyFilter();
+  var y=$('listTitle').getBoundingClientRect().top+window.scrollY-8;
+  window.scrollTo({top:y,behavior:'smooth'});
+}
+function groupByArtist(list){
+  var groups=[],byArtist={};
+  list.forEach(function(s){
+    var a=((s.artist||'—')+'').trim()||'—';
+    if(!byArtist[a]){byArtist[a]=[];groups.push(a);}
+    byArtist[a].push(s);
+  });
+  return {names:groups,by:byArtist};
+}
 function renderShelves(){
-  $('shelfAllRow').innerHTML=allSongs.map(cardHtml).join('');
+  var g=groupByArtist(allSongs);
+  $('shelfAllRow').innerHTML=g.names.map(function(a){return artistCardHtml(a,g.by[a]);}).join('');
   var dls=allSongs.filter(function(s){return isDownloaded(s.id);});
   $('shelfDlRow').innerHTML=dls.map(cardHtml).join('');
 }
@@ -511,7 +541,7 @@ function applyFilter(){
   var q=($('q').value||'').trim();
   $('shelfAll').style.display=(!q&&!onlyDownloaded&&allSongs.length)?'':'none';
   $('shelfDl').style.display=(!q&&$('shelfDlRow').children.length>0)?'':'none';
-  $('listTitle').textContent=onlyDownloaded?'Downloaded':(q?t('searchResults'):t('allSongs'));
+  $('listTitle').textContent=artistFilter?artistFilter:(onlyDownloaded?'Downloaded':(q?t('searchResults'):t('allSongs')));
   $('libSub').textContent=t('dlSongs',{n:dl});
   queueMeta();
 }
@@ -524,12 +554,8 @@ function renderList(list){
   }
   /* Group by artist (same artist name = one group), in order of first appearance.
      Rank numbers restart at 1 inside each artist group. */
-  var groups=[],byArtist={};
-  list.forEach(function(s){
-    var a=((s.artist||'—')+'').trim()||'—';
-    if(!byArtist[a]){byArtist[a]=[];groups.push(a);}
-    byArtist[a].push(s);
-  });
+  var g=groupByArtist(list);
+  var groups=g.names,byArtist=g.by;
   el.innerHTML=groups.map(function(a){
     var songs=byArtist[a];
     var rows=songs.map(function(s,i){
@@ -765,9 +791,9 @@ $('bar').addEventListener('click',function(ev){
   var p=Math.min(1,Math.max(0,(ev.clientX-r.left)/r.width));
   audio.currentTime=p*audio.duration;
 });
-$('q').addEventListener('input',applyFilter);
-$('dlChip').addEventListener('click',function(){onlyDownloaded=true;applyFilter();});
-$('allChip').addEventListener('click',function(){onlyDownloaded=false;applyFilter();});
+$('q').addEventListener('input',function(){artistFilter=null;applyFilter();});
+$('dlChip').addEventListener('click',function(){artistFilter=null;onlyDownloaded=true;applyFilter();});
+$('allChip').addEventListener('click',function(){artistFilter=null;onlyDownloaded=false;applyFilter();});
 
 /* ---------- Now Playing ---------- */
 function openNowPlaying(){
@@ -813,6 +839,7 @@ function goSearch(){
   setTimeout(function(){$('q').focus();},80);
 }
 function showAll(which){
+  artistFilter=null;
   if(which==='dl'){onlyDownloaded=true;}else{onlyDownloaded=false;}
   applyFilter();
   var y=$('listTitle').getBoundingClientRect().top+window.scrollY-8;

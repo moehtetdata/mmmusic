@@ -252,7 +252,6 @@ footer{text-align:center;color:var(--muted2);font-size:12px;padding:18px 0 8px}
       <button class="lang-btn on" id="langMy" onclick="setLang('my')">မြန်မာ</button>
       <button class="lang-btn" id="langEn" onclick="setLang('en')">English</button>
     </div>
-    <button id="moreEditor" onclick="location.href='editor.html'">🎵 Editor ဖွင့်မယ်</button>
     <button id="moreAbout" onclick="aboutApp()">ℹ️ App အကြောင်း</button>
     <button id="moreClose" onclick="closeMore()">ပိတ်မယ်</button>
   </div>
@@ -334,7 +333,6 @@ function applyLang(){
   $('allChipLabel').textContent='🎵 '+t('allSongs');
   $('footText').innerHTML=t('footer');
   $('npLyrHead').textContent='Lyrics';
-  $('moreEditor').textContent=t('editor');
   $('moreAbout').textContent=t('about');
   $('moreClose').textContent=t('close');
   $('langMy').classList.toggle('on',LANG==='my');

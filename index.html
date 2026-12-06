@@ -421,8 +421,12 @@ function renderList(list){
       +'</div>';
   }).join('');
 }
+/* isWaiting: the audio element is stalled waiting for data (slow network).
+   While it is set, the play buttons show a loading spinner instead of the
+   misleading pause icon, so the user waits instead of tapping repeatedly. */
+var isWaiting=false;
 function syncPlayIcons(){
-  var ic=audio.paused?'▶':'⏸';
+  var ic=isWaiting?'⏳':(audio.paused?'▶':'⏸');
   $('btnPlay').textContent=ic;
   $('npPlay').textContent=ic;
 }
@@ -485,6 +489,9 @@ function playSong(id){
   var s=songById(id);
   if(!s)return;
   currentId=id;
+  /* Stop the metadata preload pump: on a slow connection its fetches for
+     other songs compete with this song's audio, delaying the start. */
+  metaQueue=[];
   audio.src=audioUrl(s.audio);
   $('pTitle').textContent=s.title||'Untitled';
   $('pArtist').textContent=s.artist||'—';
@@ -498,6 +505,7 @@ function playSong(id){
   $('playerBar').style.display='block';
   $('tTot').textContent='--:--';
   updateRowStates();
+  isWaiting=true;syncPlayIcons();
   audio.play().catch(function(){/* gesture / offline handled by error event */});
 }
 function togglePlay(){
@@ -548,7 +556,10 @@ function onCardTap(id){
   if(id===currentId){togglePlay();}else{playSong(id);}
 }
 audio.addEventListener('play',function(){syncPlayIcons();updateRowStates();});
-audio.addEventListener('pause',function(){syncPlayIcons();updateRowStates();});
+audio.addEventListener('pause',function(){isWaiting=false;syncPlayIcons();updateRowStates();});
+audio.addEventListener('waiting',function(){isWaiting=true;syncPlayIcons();});
+audio.addEventListener('playing',function(){isWaiting=false;syncPlayIcons();});
+audio.addEventListener('canplay',function(){isWaiting=false;syncPlayIcons();});
 audio.addEventListener('ended',function(){
   if(repeatMode===2){audio.currentTime=0;audio.play().catch(function(){});return;}
   step(1);
@@ -560,6 +571,7 @@ audio.addEventListener('loadedmetadata',function(){
 });
 audio.addEventListener('timeupdate',function(){
   if(!audio.duration)return;
+  if(audio.currentTime>0&&isWaiting){isWaiting=false;syncPlayIcons();}
   var p=audio.currentTime/audio.duration*100;
   $('barFill').style.width=p+'%';
   $('barKnob').style.left=p+'%';
@@ -567,6 +579,7 @@ audio.addEventListener('timeupdate',function(){
   $('tCur').textContent=fmt(audio.currentTime);
 });
 audio.addEventListener('error',function(){
+  isWaiting=false;syncPlayIcons();
   if(!navigator.onLine&&currentId&&!isDownloaded(currentId)){
     toast('Offline — ဒေါင်းလုဒ်လုပ်ထားတဲ့ သီချင်းပဲ ဖွင့်လို့ရပါတယ်');
   }

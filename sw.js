@@ -2,7 +2,7 @@
    Downloads are stored in this Cache only; nothing is ever written to the
    device's Downloads folder or File Manager. */
 var CACHE_NAME = 'mmmusic-offline-v1';
-var SHELL = ['./', 'index.html', 'sw.js'];
+var SHELL = ['./', 'index.html', 'sw.js', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(

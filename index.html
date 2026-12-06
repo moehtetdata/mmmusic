@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MM Music — နားထောင်ပါ</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1ed760">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 *{box-sizing:border-box}
 :root{--bg:#000;--panel:#121212;--card:#1F1F1F;--hover:#2A2A2A;--green:#1ED760;--gold:#d4af37;--gold2:#f6d365;--ink:#fff;--muted:#b3b3b3;--muted2:#727272}
@@ -150,6 +154,11 @@ header{position:sticky;top:0;z-index:40;background:#000;padding:14px 0 10px}
 .sheet-box{background:#242424;border-radius:24px 24px 0 0;width:100%;max-width:720px;padding:10px 12px calc(16px + env(safe-area-inset-bottom))}
 .sheet-box button{display:block;width:100%;border:0;background:none;color:#fff;font-family:inherit;font-size:15px;font-weight:700;text-align:left;padding:14px 10px;cursor:pointer;border-radius:10px}
 .sheet-box button:hover{background:#2a2a2a}
+.app-dl{display:flex;align-items:center;justify-content:center;gap:8px;margin:14px auto 0;background:linear-gradient(135deg,#ffd54d,#f5a623);color:#111;border:0;border-radius:999px;padding:12px 24px;font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 4px 16px rgba(245,166,35,.35)}
+.app-dl.hide{display:none}
+.app-step{display:flex;gap:10px;align-items:flex-start;padding:10px 10px;font-size:15px;color:#fff}
+.app-step b{flex:0 0 24px;height:24px;border-radius:50%;background:#1ed760;color:#000;display:flex;align-items:center;justify-content:center;font-size:13px}
+.app-note{padding:6px 12px 10px;font-size:13px;color:#b3b3b3;text-align:center}
 .lang-row{display:flex;gap:8px;padding:6px 2px 10px}
 .lang-btn{flex:1;border:1px solid #3a3a3a!important;background:#1a1a1a!important;color:#fff!important;border-radius:10px!important;padding:11px 10px!important;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;text-align:center!important}
 .lang-btn.on{background:#1ed760!important;border-color:#1ed760!important;color:#000!important}
@@ -179,6 +188,7 @@ footer{text-align:center;color:var(--muted2);font-size:12px;padding:18px 0 8px}
       <button class="hero-tool" id="heroMore" aria-label="More" title="More">•••</button>
     </div>
   </section>
+  <button class="app-dl" id="appDlBtn" onclick="installApp(event)">📲 <span id="appDlTxt">App ဒေါင်းလုဒ်</span></button>
   <section class="lib-head" id="libHead" style="display:none">
     <h1>Library</h1>
     <p id="libSub">Downloaded သီချင်းများ — 0 ပုဒ်</p>
@@ -256,6 +266,13 @@ footer{text-align:center;color:var(--muted2);font-size:12px;padding:18px 0 8px}
     <button id="moreClose" onclick="closeMore()">ပိတ်မယ်</button>
   </div>
 </div>
+<div class="sheet" id="appHelpSheet" onclick="if(event.target===this)closeAppHelp()">
+  <div class="sheet-box">
+    <div style="text-align:center;font-weight:800;font-size:17px;padding:6px 0 4px" id="appHelpT">App ဒေါင်းလုဒ်</div>
+    <div id="appHelpBody"></div>
+    <button id="appHelpClose" onclick="closeAppHelp()">ပိတ်မယ်</button>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 <audio id="audio" preload="metadata"></audio>
 
@@ -298,7 +315,14 @@ my:{
   noCache:'ဒီ Browser က Offline သိမ်းလို့ မရဘူး',
   dlDone:'✓ ဒေါင်းလုဒ်ပြီးပြီ — Offline နားထောင်လို့ရပြီ',
   dlFail:'ဒေါင်းလုဒ် မရသေးဘူး — Connection စစ်ပြီး ပြန်နှိပ်ပါ',
-  allDl:'အားလုံး ဒေါင်းလုဒ်ပြီးသားပါ ✓',dlMany:'သီချင်း {n} ပုဒ် ဒေါင်းလုဒ်လုပ်နေတယ်…',allDone:'✓ အားလုံး ဒေါင်းလုဒ်ပြီးပြီ'
+  allDl:'အားလုံး ဒေါင်းလုဒ်ပြီးသားပါ ✓',dlMany:'သီချင်း {n} ပုဒ် ဒေါင်းလုဒ်လုပ်နေတယ်…',allDone:'✓ အားလုံး ဒေါင်းလုဒ်ပြီးပြီ',
+  appDl:'📲 App ဒေါင်းလုဒ်',appHelpT:'App ဒေါင်းလုဒ်',appClose:'ပိတ်မယ်',
+  appIos1:'Safari အောက်ခြေက Share (မျှဝေရန်) ခလုတ်ကို နှိပ်ပါ',
+  appIos2:'"Add to Home Screen" ကို ရွေးပါ',
+  appIos3:'"Add" ကို နှိပ်ပါ — App က Home Screen မှာ ပေါ်လာပါမယ်',
+  appOther:'ဘရောက်ဆာ Menu (⋮) ကို နှိပ်ပြီး "Add to Home Screen" (သို့) "Install app" ကို ရွေးပါ',
+  appNote:'App ကို ထည့်သွင်းပြီးရင် ဘရောက်ဆာဘား မပါဘဲ ဖွင့်ပါမယ်',
+  appInstalled:'App ကို ထည့်သွင်းပြီးပါပြီ ✓'
 },
 en:{
   searchPh:'Search… songs / artists',
@@ -319,7 +343,14 @@ en:{
   noCache:"This browser can't save for offline",
   dlDone:'✓ Download done — you can listen offline',
   dlFail:'Download failed — check connection and try again',
-  allDl:'All already downloaded ✓',dlMany:'Downloading {n} songs…',allDone:'✓ All downloads done'
+  allDl:'All already downloaded ✓',dlMany:'Downloading {n} songs…',allDone:'✓ All downloads done',
+  appDl:'📲 Download App',appHelpT:'Download App',appClose:'Close',
+  appIos1:'Tap the Share button at the bottom of Safari',
+  appIos2:'Choose "Add to Home Screen"',
+  appIos3:'Tap "Add" — the app will appear on your Home Screen',
+  appOther:'Tap the browser menu (⋮) and choose "Add to Home Screen" or "Install app"',
+  appNote:'Once installed, the app opens without a browser bar',
+  appInstalled:'App installed ✓'
 }};
 function t(k,vars){var s=(I18N[LANG]&&I18N[LANG][k])||I18N.my[k]||k;if(vars)for(var key in vars){s=s.split('{'+key+'}').join(vars[key]);}return s;}
 function setLang(l){if(l!=='my'&&l!=='en')return;LANG=l;try{localStorage.setItem(LANG_KEY,l);}catch(e){}applyLang();}
@@ -335,6 +366,9 @@ function applyLang(){
   $('npLyrHead').textContent='Lyrics';
   $('moreAbout').textContent=t('about');
   $('moreClose').textContent=t('close');
+  $('appDlTxt').textContent=t('appDl');
+  $('appHelpT').textContent=t('appHelpT');
+  $('appHelpClose').textContent=t('appClose');
   $('langMy').classList.toggle('on',LANG==='my');
   $('langEn').classList.toggle('on',LANG==='en');
   if(allSongs.length){renderHero();applyFilter();}
@@ -828,6 +862,16 @@ function downloadAll(){
   }
   next();
 }
+
+/* ---------- PWA: install prompt + help ---------- */
+var _deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();_deferredPrompt=e;});
+function isIos(){if(/[?&]pwa=ios/.test(location.search))return true;return /iphone|ipad|ipod/i.test(navigator.userAgent||'');}
+function isStandalone(){return (window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true;}
+function installApp(ev){if(ev)ev.preventDefault();if(isStandalone()){openAppHelp('done');return;}if(_deferredPrompt){var p=_deferredPrompt;_deferredPrompt=null;p.prompt();if(p.userChoice)p.userChoice.then(function(c){if(c&&c.outcome==='accepted')openAppHelp('done');});return;}openAppHelp(isIos()?'ios':'other');}
+function openAppHelp(kind){var b=$('appHelpBody');if(!b)return;if(kind==='done'){b.innerHTML='<div class="app-step"><b>✓</b><span>'+esc(t('appInstalled'))+'</span></div><div class="app-note">'+esc(t('appNote'))+'</div>';}else if(kind==='ios'){b.innerHTML='<div class="app-step"><b>1</b><span>'+esc(t('appIos1'))+'</span></div><div class="app-step"><b>2</b><span>'+esc(t('appIos2'))+'</span></div><div class="app-step"><b>3</b><span>'+esc(t('appIos3'))+'</span></div><div class="app-note">'+esc(t('appNote'))+'</div>';}else{b.innerHTML='<div class="app-step"><b>↓</b><span>'+esc(t('appOther'))+'</span></div><div class="app-note">'+esc(t('appNote'))+'</div>';}$('appHelpSheet').classList.add('open');}
+function closeAppHelp(){$('appHelpSheet').classList.remove('open');}
+try{if(isStandalone()){var _ab=$('appDlBtn');if(_ab)_ab.classList.add('hide');}}catch(e){}
 
 /* ---------- service worker ---------- */
 try{

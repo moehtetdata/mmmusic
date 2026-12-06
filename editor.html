@@ -204,13 +204,36 @@ $('fAudioFile').addEventListener('change',function(){
 
 /* NOTE: file uploads POST JSON through the mmmusic-proxy (Vercel), which
    forwards to the Apps Script API and adds CORS headers — a direct browser
-   POST to script.google.com is cross-origin and would be blocked. If the
-   upload fails, paste a Google Drive link in the text field instead — the
-   link path always works. */
-function uploadFile(kind,name,mime,b64){
-  return fetch(UPLOAD_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:getKey(),kind:kind,name:name,mime:mime,data:b64})})
-    .then(function(r){return r.json();})
-    .then(function(d){if(!d||!d.ok)throw new Error((d&&d.error)||'upload failed');return d;});
+   POST to script.google.com is cross-origin and would be blocked. The proxy
+   rejects bodies over ~4.5 MB, so a full MP3 is split into ~2 MB chunks
+   (action:'chunk' per chunk, then action:'finalize' assembles them in
+   Drive). If the upload fails, paste a Google Drive link in the text field
+   instead — the link path always works. */
+function uploadFile(kind,name,mime,b64,onProgress){
+  var CHUNK=2000000; /* base64 chars per chunk (~1.5 MB of audio) */
+  function post(obj){
+    return fetch(UPLOAD_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(obj)})
+      .then(function(r){return r.json();})
+      .then(function(d){if(!d||!d.ok)throw new Error((d&&d.error)||'upload failed');return d;});
+  }
+  if(b64.length<=CHUNK){
+    return post({key:getKey(),kind:kind,name:name,mime:mime,data:b64});
+  }
+  var uploadId='u'+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36);
+  var total=Math.ceil(b64.length/CHUNK);
+  var chain=Promise.resolve();
+  for(var i=0;i<total;i++){
+    (function(idx){
+      chain=chain.then(function(){
+        var part=b64.slice(idx*CHUNK,(idx+1)*CHUNK);
+        return post({key:getKey(),action:'chunk',uploadId:uploadId,index:idx,total:total,kind:kind,name:name,mime:mime,data:part})
+          .then(function(){if(onProgress)onProgress(idx+1,total);});
+      });
+    })(i);
+  }
+  return chain.then(function(){
+    return post({key:getKey(),action:'finalize',uploadId:uploadId,total:total,kind:kind,name:name,mime:mime});
+  });
 }
 
 /* ---------- add song (cover + music together, one submit) ---------- */
@@ -238,7 +261,7 @@ async function addSong(){
     }
     if(audioFile){
       $('addStatus').textContent='Music တင်နေတယ်…';
-      var upA=await uploadFile('audio',audioFile.name,audioFile.type||'audio/mpeg',audioB64);
+      var upA=await uploadFile('audio',audioFile.name,audioFile.type||'audio/mpeg',audioB64,function(done,total){$('addStatus').textContent='Music တင်နေတယ်… ('+done+'/'+total+')';});
       audioVal=upA.fileId;
     }
     $('addStatus').textContent='သီချင်း ဖြည့်နေတယ်…';

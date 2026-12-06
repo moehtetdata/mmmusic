@@ -6,13 +6,13 @@
 <title>MM Music — နားထောင်ပါ</title>
 <style>
 *{box-sizing:border-box}
-:root{--bg:#121212;--bg2:#000;--card:#1a1a1a;--card2:#242424;--green:#1DB954;--green-d:#169c46;--ink:#fff;--muted:#b3b3b3;--muted2:#727272;--line:#2a2a2a}
+:root{--bg:#121212;--bg2:#000;--card:#1a1a1a;--card2:#242424;--green:#1DB954;--green-d:#169c46;--gold:#d4af37;--gold2:#f6d365;--ink:#fff;--muted:#b3b3b3;--muted2:#727272;--line:#2a2a2a}
 html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Myanmar",sans-serif}
 body{padding-bottom:132px}
 a{color:inherit}
 .wrap{max-width:720px;margin:0 auto;padding:0 16px}
 /* Header */
-header{position:sticky;top:0;z-index:40;background:linear-gradient(180deg,#000 0%,rgba(0,0,0,.92) 85%,rgba(0,0,0,0) 100%);padding:14px 0 10px}
+header{position:sticky;top:0;z-index:40;background:radial-gradient(120% 90% at 50% 0%,rgba(29,185,84,.22) 0%,rgba(212,175,55,.10) 45%,rgba(0,0,0,0) 70%),linear-gradient(180deg,#000 0%,rgba(0,0,0,.92) 85%,rgba(0,0,0,0) 100%);padding:14px 0 10px}
 .logo{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:900;letter-spacing:.5px}
 .logo .mark{width:38px;height:38px;border-radius:50%;background:var(--green);display:grid;place-items:center;color:#000;font-size:20px;flex:none}
 .logo small{display:block;font-size:11px;font-weight:700;color:var(--muted);letter-spacing:2px}
@@ -28,9 +28,9 @@ header{position:sticky;top:0;z-index:40;background:linear-gradient(180deg,#000 0
 #songList{margin-top:6px}
 .song{display:flex;align-items:center;gap:12px;padding:10px 8px;border-radius:12px;cursor:pointer}
 .song:hover{background:#1f1f1f}
-.song.active{background:#222}
+.song.active{background:linear-gradient(90deg,rgba(212,175,55,.16),rgba(29,185,84,.08) 60%,#222);box-shadow:inset 3px 0 0 var(--gold)}
 .song.active .t{color:var(--green)}
-.cover{width:52px;height:52px;border-radius:8px;flex:none;background:linear-gradient(135deg,#1DB954,#0a5c2e 55%,#121212);display:grid;place-items:center;font-size:24px;color:rgba(255,255,255,.9);overflow:hidden;position:relative}
+.cover{width:56px;height:56px;border-radius:10px;flex:none;background:linear-gradient(135deg,#1DB954,#0a5c2e 55%,#121212);display:grid;place-items:center;font-size:24px;color:rgba(255,255,255,.9);overflow:hidden;position:relative;border:1px solid rgba(255,255,255,.09);box-shadow:0 4px 12px rgba(0,0,0,.45)}
 .cover img{width:100%;height:100%;object-fit:cover;display:block}
 .cover .eq{position:absolute;inset:0;background:rgba(0,0,0,.45);display:none;place-items:center;font-size:20px;color:var(--green)}
 .song.active .cover .eq{display:grid}
@@ -40,8 +40,9 @@ header{position:sticky;top:0;z-index:40;background:linear-gradient(180deg,#000 0
 .dur{font-size:12px;color:var(--muted2);flex:none;min-width:34px;text-align:right}
 .icbtn{flex:none;width:38px;height:38px;border-radius:50%;border:0;background:#2a2a2a;color:#fff;font-size:15px;cursor:pointer;font-family:inherit;display:grid;place-items:center}
 .icbtn.play{background:var(--green);color:#000;font-size:16px}
-.icbtn.dl{background:#2a2a2a}
-.icbtn.dl.done{background:var(--green);color:#000}
+.icbtn.dl{width:40px;height:40px;background:linear-gradient(135deg,#f9e08a 0%,#d4af37 45%,#9c7c1e 100%);color:#241a02;box-shadow:0 0 0 1px rgba(212,175,55,.55),0 4px 14px rgba(212,175,55,.35);font-size:18px}
+.icbtn.dl svg{display:block}
+.icbtn.dl.done{background:linear-gradient(135deg,#f9e08a 0%,#d4af37 45%,#9c7c1e 100%);color:#241a02;box-shadow:0 0 0 2px rgba(212,175,55,.85),0 4px 16px rgba(212,175,55,.5)}
 .icbtn:active{transform:scale(.94)}
 .state{padding:34px 12px;text-align:center;color:var(--muted);font-size:14px;line-height:1.7}
 .state b{color:#fff}
@@ -127,6 +128,7 @@ footer{text-align:center;color:var(--muted2);font-size:12px;padding:18px 0 8px}
 var API='https://script.google.com/macros/s/AKfycbwpdsp9-uHG9bETjofJvoKjC2aeMF9YzT1GDtxxv-KX3t3MIUK9xq2yrE40YQjLT31I/exec';
 var CACHE_NAME='mmmusic-offline-v1';
 var DL_KEY='mmmusic_downloaded_v1';
+var DL_SVG='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M6 11l6 6 6-6"/><path d="M4 21h16"/></svg>';
 var allSongs=[];
 var filtered=[];
 var currentId=null;
@@ -193,7 +195,7 @@ function applyFilter(){
 function renderList(list){
   var el=$('songList');
   if(!list.length){
-    el.innerHTML='<div class="state">'+(onlyDownloaded?'<b>ဒေါင်းလုဒ်လုပ်ထားတာ မရှိသေးဘူး</b><br>သီချင်းတစ်ပုဒ်ရဲ့ ⬇️ ကို နှိပ်ပြီး ဒေါင်းလုဒ်လုပ်ပါ':'<b>သီချင်း မရှိသေးဘူး</b><br>Developer က သီချင်းတွေ ဖြည့်ပေးပါလိမ့်မယ်')+'</div>';
+    el.innerHTML='<div class="state">'+(onlyDownloaded?'<b>ဒေါင်းလုဒ်လုပ်ထားတာ မရှိသေးဘူး</b><br>သီချင်းတစ်ပုဒ်ရဲ့ ရွှေရောင် Download ခလုတ်ကို နှိပ်ပြီး ဒေါင်းလုဒ်လုပ်ပါ':'<b>သီချင်း မရှိသေးဘူး</b><br>Developer က သီချင်းတွေ ဖြည့်ပေးပါလိမ့်မယ်')+'</div>';
     return;
   }
   el.innerHTML=list.map(function(s){
@@ -203,7 +205,7 @@ function renderList(list){
       +coverHtml(s,'cover')
       +'<div class="meta"><div class="t">'+esc(s.title||'Untitled')+'</div><div class="a">'+esc(s.artist||'—')+'</div></div>'
       +'<span class="dur" data-dur="'+esc(s.id)+'">--:--</span>'
-      +'<button class="icbtn dl'+(dl?' done':'')+'" data-dl="'+esc(s.id)+'" onclick="onDownloadTap(event,\''+esc(s.id)+'\')" aria-label="Download">'+(dl?'✓':'⬇️')+'</button>'
+      +'<button class="icbtn dl'+(dl?' done':'')+'" data-dl="'+esc(s.id)+'" onclick="onDownloadTap(event,\''+esc(s.id)+'\')" aria-label="Download">'+(dl?'✓':DL_SVG)+'</button>'
       +'<button class="icbtn play" onclick="onRowTap(event,\''+esc(s.id)+'\')" aria-label="Play">'+(act&&!audio.paused?'⏸':'▶')+'</button>'
       +'</div>';
   }).join('');
@@ -217,7 +219,7 @@ function updateRowStates(){
     var pb=r.querySelector('.icbtn.play');
     if(pb)pb.textContent=(act&&!audio.paused)?'⏸':'▶';
     var db=r.querySelector('[data-dl]');
-    if(db){var dl=isDownloaded(id);db.classList.toggle('done',dl);db.textContent=dl?'✓':'⬇️';}
+    if(db){var dl=isDownloaded(id);db.classList.toggle('done',dl);db.innerHTML=dl?'✓':DL_SVG;}
   });
 }
 

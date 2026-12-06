@@ -154,7 +154,7 @@ header{position:sticky;top:0;z-index:40;background:#000;padding:14px 0 10px}
 .sheet-box{background:#242424;border-radius:24px 24px 0 0;width:100%;max-width:720px;padding:10px 12px calc(16px + env(safe-area-inset-bottom))}
 .sheet-box button{display:block;width:100%;border:0;background:none;color:#fff;font-family:inherit;font-size:15px;font-weight:700;text-align:left;padding:14px 10px;cursor:pointer;border-radius:10px}
 .sheet-box button:hover{background:#2a2a2a}
-.app-dl{display:flex;align-items:center;justify-content:center;gap:8px;margin:14px auto 0;background:linear-gradient(135deg,#ffd54d,#f5a623);color:#111;border:0;border-radius:999px;padding:12px 24px;font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 4px 16px rgba(245,166,35,.35)}
+.app-dl{display:flex;align-items:center;justify-content:center;gap:8px;margin:14px auto 0;background:linear-gradient(135deg,#ffd54d,#f5a623);color:#111;border:0;border-radius:999px;padding:12px 24px;font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 4px 16px rgba(245,166,35,.35);text-decoration:none}
 .app-dl.hide{display:none}
 .app-step{display:flex;gap:10px;align-items:flex-start;padding:10px 10px;font-size:15px;color:#fff}
 .app-step b{flex:0 0 24px;height:24px;border-radius:50%;background:#1ed760;color:#000;display:flex;align-items:center;justify-content:center;font-size:13px}
@@ -188,7 +188,7 @@ footer{text-align:center;color:var(--muted2);font-size:12px;padding:18px 0 8px}
       <button class="hero-tool" id="heroMore" aria-label="More" title="More">•••</button>
     </div>
   </section>
-  <button class="app-dl" id="appDlBtn" onclick="installApp(event)">📲 <span id="appDlTxt">App ဒေါင်းလုဒ်</span></button>
+<a class="app-dl" id="appDlBtn" href="mmmusic.apk" download>📲 <span id="appDlTxt">App ဒေါင်းလုဒ်</span></a>
   <section class="lib-head" id="libHead" style="display:none">
     <h1>Library</h1>
     <p id="libSub">Downloaded သီချင်းများ — 0 ပုဒ်</p>

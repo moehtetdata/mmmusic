@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MM Music — Editor</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:0;background:#121212;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Myanmar",sans-serif}
+.wrap{max-width:560px;margin:0 auto;padding:18px 16px 60px}
+h1{font-size:20px;margin:4px 0 2px}
+h1 .g{color:#1DB954}
+.sub{color:#b3b3b3;font-size:13px;margin-bottom:18px}
+.card{background:#1a1a1a;border:1px solid #2a2a2a;border-radius:16px;padding:16px;margin-top:14px}
+.card h2{font-size:16px;margin:0 0 12px}
+label{display:block;font-size:13px;color:#b3b3b3;margin:14px 0 5px}
+label .req{color:#ff6b81}
+input,textarea{width:100%;box-sizing:border-box;border:1px solid #3a3a3a;border-radius:10px;padding:11px 12px;font-size:15px;font-family:inherit;background:#242424;color:#fff;outline:none}
+input:focus,textarea:focus{outline:2px solid #1DB954}
+textarea{resize:vertical;min-height:110px;line-height:1.7}
+.hint{font-size:12px;color:#727272;margin-top:4px;line-height:1.6}
+.filebox{border:1px dashed #3a3a3a;border-radius:10px;padding:12px;background:#242424}
+.filebox input{border:0;background:none;padding:0}
+.fileinfo{font-size:12px;color:#1DB954;margin-top:6px;word-break:break-all}
+.fileinfo:empty{display:none}
+.orline{text-align:center;color:#727272;font-size:12px;margin:10px 0 2px}
+.preview{margin-top:10px;display:none}
+.preview img{max-width:160px;max-height:160px;border-radius:10px;display:block}
+.btn{width:100%;border:0;border-radius:999px;padding:13px;background:#1DB954;color:#000;font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;margin-top:16px}
+.btn:disabled{opacity:.55}
+.btn.ghost{background:#2a2a2a;color:#fff}
+.err{color:#ff6b81;font-size:13px;min-height:18px;margin-top:8px;font-weight:700}
+.ok{color:#1DB954;font-size:13px;min-height:18px;margin-top:8px;font-weight:700}
+.status{color:#b3b3b3;font-size:13px;min-height:18px;margin-top:8px;font-weight:700}
+.row{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid #2a2a2a}
+.row .cv{width:44px;height:44px;border-radius:8px;flex:none;background:linear-gradient(135deg,#1DB954,#0a5c2e 55%,#121212);display:grid;place-items:center;font-size:20px;overflow:hidden}
+.row .cv img{width:100%;height:100%;object-fit:cover;display:block}
+.row .mt{flex:1;min-width:0}
+.row .mt b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .mt span{font-size:12px;color:#b3b3b3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.row .mt .lyr-tag{color:#1DB954}
+.del{flex:none;border:1px solid #3a3a3a;background:none;color:#ff6b81;border-radius:999px;padding:7px 12px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer}
+a{color:#1DB954}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>♪ MM Music <span class="g">Editor</span></h1>
+  <div class="sub">သီချင်းတွေ ဖြည့်ပေးတဲ့ နေရာ — Developer အတွက်သာ</div>
+
+  <div class="card" id="gateCard">
+    <h2>🔒 Password ရိုက်ပါ</h2>
+    <label>Editor Password</label>
+    <input id="pw" type="password" placeholder="Password" autocomplete="current-password">
+    <button class="btn" id="btnUnlock" onclick="unlock()">ဝင်မယ်</button>
+    <div class="err" id="gateErr"></div>
+  </div>
+
+  <div id="main" style="display:none">
+    <div class="card">
+      <h2>➕ သီချင်းအသစ် ဖြည့်မယ်</h2>
+      <label>၁) သီချင်းအမည် <span class="req">*</span></label>
+      <input id="fTitle" type="text" placeholder="ဥပမာ — အချစ်ရေ">
+      <label>၂) အဆိုတော်အမည် <span class="req">*</span></label>
+      <input id="fArtist" type="text" placeholder="ဥပမာ — စိုင်းထီးဆိုင်">
+      <label>၃) Lyrics (စာသား) — မရှိရင် ချန်ထားလို့ရ</label>
+      <textarea id="fLyrics" placeholder="စာသားတွေ ဒီမှာ ရေးပါ&#10;တစ်ကြောင်းချင်း ရေးပါ"></textarea>
+
+      <label>၄) Album ပုံ (Cover)</label>
+      <div class="filebox">
+        <input id="fCoverFile" type="file" accept="image/*">
+        <div class="fileinfo" id="coverInfo"></div>
+        <div class="preview" id="coverPrev"><img id="coverPrevImg" alt="Cover preview"></div>
+      </div>
+      <div class="orline">— သို့မဟုတ် Drive Link ကပ်ပါ —</div>
+      <input id="fCover" type="text" placeholder="https://drive.google.com/file/d/...">
+      <div class="hint">ပုံရွေးရင် အလိုအလျောက် 1200px / JPEG အဖြစ် ချုံ့ပြီး တင်ပေးမယ်။</div>
+
+      <label>၅) Music (MP3) <span class="req">*</span></label>
+      <div class="filebox">
+        <input id="fAudioFile" type="file" accept="audio/*,.mp3">
+        <div class="fileinfo" id="audioInfo"></div>
+      </div>
+      <div class="orline">— သို့မဟုတ် Drive Link ကပ်ပါ —</div>
+      <input id="fAudio" type="text" placeholder="https://drive.google.com/file/d/...">
+      <div class="hint">Drive မှာ MP3 တင် → Share → "Anyone with the link" ဖွင့်ထားပါ → Link ကူးပြီး ဒီမှာ ကပ်ပါ။</div>
+
+      <button class="btn" id="btnAdd" onclick="addSong()">သီချင်း ဖြည့်မယ်</button>
+      <div class="status" id="addStatus"></div>
+      <div class="err" id="addErr"></div>
+      <div class="ok" id="addOk"></div>
+    </div>
+
+    <div class="card">
+      <h2>🎵 သီချင်းစာရင်း (<span id="songCount">0</span>)</h2>
+      <div id="songList"><div style="color:#b3b3b3;font-size:14px;padding:10px 0">ယူနေတယ်…</div></div>
+      <button class="btn ghost" onclick="logout()">Logout</button>
+      <div style="margin-top:12px;font-size:13px"><a href="./">← MM Music Site ကို သွားမယ်</a></div>
+    </div>
+  </div>
+</div>
+
+<script>
+var API='https://script.google.com/macros/s/AKfycbwpdsp9-uHG9bETjofJvoKjC2aeMF9YzT1GDtxxv-KX3t3MIUK9xq2yrE40YQjLT31I/exec';
+var UPLOAD_API='https://mmmusic-proxy.vercel.app';
+var KEY='mmmusic_edit_key_v1';
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function getKey(){try{return sessionStorage.getItem(KEY)||'';}catch(e){return '';}}
+function driveId(u){var s=String(u||'').trim();var m=s.match(/\/file\/d\/([A-Za-z0-9_-]+)/)||s.match(/[?&]id=([A-Za-z0-9_-]+)/);if(m)return m[1];if(/^[A-Za-z0-9_-]{10,}$/.test(s))return s;return '';}
+function coverUrl(u){var id=driveId(u);if(id)return 'https://drive.google.com/thumbnail?id='+id+'&sz=w400';return u||'';}
+
+function jsonp(url,cb){
+  var name='mmcb'+Date.now()+Math.floor(Math.random()*1e6);
+  var done=false;
+  function finish(d){if(done)return;done=true;try{delete window[name];}catch(e){}if(s.parentNode)s.parentNode.removeChild(s);cb(d);}
+  window[name]=function(d){finish(d);};
+  var s=document.createElement('script');
+  s.src=url+(url.indexOf('?')>-1?'&':'?')+'callback='+name;
+  s.onerror=function(){finish({ok:false,error:'network'});};
+  document.head.appendChild(s);
+  setTimeout(function(){finish({ok:false,error:'timeout'});},15000);
+}
+
+/* ---------- password gate ---------- */
+function unlock(){
+  var pw=$('pw').value.trim();
+  if(!pw){$('gateErr').textContent='Password ရိုက်ပါ';return;}
+  try{sessionStorage.setItem(KEY,pw);}catch(e){}
+  $('gateCard').style.display='none';
+  $('main').style.display='block';
+  loadList();
+}
+function logout(){
+  try{sessionStorage.removeItem(KEY);}catch(e){}
+  $('main').style.display='none';
+  $('gateCard').style.display='block';
+  $('pw').value='';
+}
+$('pw').addEventListener('keydown',function(e){if(e.key==='Enter')unlock();});
+
+/* ---------- file handling ---------- */
+var coverFile=null, coverB64=null, audioFile=null, audioB64=null;
+function fileToBase64(file){
+  return new Promise(function(res,rej){
+    var r=new FileReader();
+    r.onload=function(){res(String(r.result).split(',')[1]||'');};
+    r.onerror=function(){rej(new Error('read failed'));};
+    r.readAsDataURL(file);
+  });
+}
+function downscaleCover(file){
+  return new Promise(function(res,rej){
+    var r=new FileReader();
+    r.onload=function(){
+      var img=new Image();
+      img.onload=function(){
+        var w=img.naturalWidth,h=img.naturalHeight;
+        var scale=Math.min(1,1200/Math.max(w,h));
+        var cw=Math.max(1,Math.round(w*scale)),ch=Math.max(1,Math.round(h*scale));
+        var cv=document.createElement('canvas');cv.width=cw;cv.height=ch;
+        cv.getContext('2d').drawImage(img,0,0,cw,ch);
+        var data=cv.toDataURL('image/jpeg',0.8);
+        res({b64:data.split(',')[1],preview:data});
+      };
+      img.onerror=function(){rej(new Error('bad image'));};
+      img.src=String(r.result);
+    };
+    r.onerror=function(){rej(new Error('read failed'));};
+    r.readAsDataURL(file);
+  });
+}
+$('fCoverFile').addEventListener('change',function(){
+  var f=this.files&&this.files[0];
+  coverFile=null;coverB64=null;$('coverInfo').textContent='';$('coverPrev').style.display='none';
+  if(!f)return;
+  coverFile=f;
+  $('coverInfo').textContent='ပုံ ချုံ့နေတယ်…';
+  downscaleCover(f).then(function(r){
+    coverB64=r.b64;
+    $('coverInfo').textContent='✓ '+f.name;
+    $('coverPrevImg').src=r.preview;
+    $('coverPrev').style.display='block';
+  }).catch(function(){
+    coverFile=null;
+    $('coverInfo').textContent='ပုံ မဖတ်ရသေးဘူး — တခြား ပုံ ရွေးပါ';
+  });
+});
+$('fAudioFile').addEventListener('change',function(){
+  var f=this.files&&this.files[0];
+  audioFile=null;audioB64=null;$('audioInfo').textContent='';
+  if(!f)return;
+  audioFile=f;
+  var mb=(f.size/1048576).toFixed(1);
+  $('audioInfo').textContent='ဖတ်နေတယ်… '+f.name+' ('+mb+' MB)';
+  fileToBase64(f).then(function(b){
+    audioB64=b;
+    $('audioInfo').textContent='✓ '+f.name+' ('+mb+' MB)';
+  }).catch(function(){
+    audioFile=null;
+    $('audioInfo').textContent='MP3 မဖတ်ရသေးဘူး — တခြား ဖိုင် ရွေးပါ';
+  });
+});
+
+/* NOTE: file uploads POST JSON through the mmmusic-proxy (Vercel), which
+   forwards to the Apps Script API and adds CORS headers — a direct browser
+   POST to script.google.com is cross-origin and would be blocked. If the
+   upload fails, paste a Google Drive link in the text field instead — the
+   link path always works. */
+function uploadFile(kind,name,mime,b64){
+  return fetch(UPLOAD_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:getKey(),kind:kind,name:name,mime:mime,data:b64})})
+    .then(function(r){return r.json();})
+    .then(function(d){if(!d||!d.ok)throw new Error((d&&d.error)||'upload failed');return d;});
+}
+
+/* ---------- add song (cover + music together, one submit) ---------- */
+function setBusy(busy,msg){
+  $('btnAdd').disabled=busy;
+  $('btnAdd').textContent=busy?'တင်နေတယ်…':'သီချင်း ဖြည့်မယ်';
+  $('addStatus').textContent=msg||'';
+}
+async function addSong(){
+  var t=$('fTitle').value.trim(), a=$('fArtist').value.trim(), lyr=$('fLyrics').value,
+      linkCover=$('fCover').value.trim(), linkAudio=$('fAudio').value.trim();
+  $('addErr').textContent='';$('addOk').textContent='';$('addStatus').textContent='';
+  if(!t){$('addErr').textContent='သီချင်းအမည် ရိုက်ပါ';return;}
+  if(!a){$('addErr').textContent='အဆိုတော်အမည် ရိုက်ပါ';return;}
+  if(!audioFile&&!linkAudio){$('addErr').textContent='Music ဖိုင် ရွေးပါ (သို့) Drive Link ကပ်ပါ';return;}
+  if(audioFile&&!audioB64){$('addErr').textContent='MP3 ဖတ်နေတုန်း — ခဏစောင့်ပါ';return;}
+  if(coverFile&&!coverB64){$('addErr').textContent='Cover ပုံ ချုံ့နေတုန်း — ခဏစောင့်ပါ';return;}
+  setBusy(true,'တင်နေတယ်…');
+  try{
+    var coverVal=linkCover, audioVal=linkAudio;
+    if(coverFile){
+      $('addStatus').textContent='Cover ပုံ တင်နေတယ်…';
+      var upC=await uploadFile('cover',coverFile.name,'image/jpeg',coverB64);
+      coverVal=upC.fileId;
+    }
+    if(audioFile){
+      $('addStatus').textContent='Music တင်နေတယ်…';
+      var upA=await uploadFile('audio',audioFile.name,audioFile.type||'audio/mpeg',audioB64);
+      audioVal=upA.fileId;
+    }
+    $('addStatus').textContent='သီချင်း ဖြည့်နေတယ်…';
+    var q='action=add&key='+encodeURIComponent(getKey())
+      +'&title='+encodeURIComponent(t)
+      +'&artist='+encodeURIComponent(a)
+      +'&lyrics='+encodeURIComponent(lyr)
+      +'&cover='+encodeURIComponent(coverVal)
+      +'&audio='+encodeURIComponent(audioVal);
+    jsonp(API+'?'+q,function(d){
+      setBusy(false,'');
+      if(d&&d.ok){
+        $('addOk').textContent='✓ ဖြည့်ပြီးပြီ!';
+        $('fTitle').value='';$('fArtist').value='';$('fLyrics').value='';
+        $('fCover').value='';$('fAudio').value='';
+        $('fCoverFile').value='';$('fAudioFile').value='';
+        coverFile=null;coverB64=null;audioFile=null;audioB64=null;
+        $('coverInfo').textContent='';$('audioInfo').textContent='';$('coverPrev').style.display='none';
+        loadList();
+      }else{
+        $('addErr').textContent=(d&&d.error==='bad key')?'Password မှားနေတယ် — ပြန် Login လုပ်ပါ':'မရသေးဘူး — ပြန်နှိပ်ပါ';
+      }
+    });
+  }catch(err){
+    setBusy(false,'');
+    $('addErr').textContent='ဖိုင် တင်မရသေးဘူး — Drive Link နဲ့ ဖြည့်ကြည့်ပါ ('+(err&&err.message?err.message:'')+')';
+  }
+}
+
+/* ---------- list + delete ---------- */
+function loadList(){
+  jsonp(API,function(d){
+    var el=$('songList');
+    if(!d||!d.ok||!Array.isArray(d.songs)){el.innerHTML='<div style="color:#ff6b81;font-size:14px;padding:10px 0">စာရင်း မရသေးဘူး — ပြန်စစ်ပါ</div>';return;}
+    $('songCount').textContent=d.songs.length;
+    if(!d.songs.length){el.innerHTML='<div style="color:#b3b3b3;font-size:14px;padding:10px 0">သီချင်း မရှိသေးဘူး — အပေါ်ကနေ ဖြည့်ပါ</div>';return;}
+    el.innerHTML=d.songs.map(function(s){
+      var c=coverUrl(s.cover);
+      var lyr=(s.lyrics||'').trim()?'<span class="lyr-tag"> 🎵 Lyrics</span>':'';
+      return '<div class="row"><div class="cv">'+(c?'<img src="'+esc(c)+'" alt="" loading="lazy" onerror="this.remove()">':'♪')+'</div>'
+        +'<div class="mt"><b>'+esc(s.title||'Untitled')+'</b><span>'+esc(s.artist||'—')+' · '+esc(s.id||'')+lyr+'</span></div>'
+        +'<button class="del" onclick="delSong(\''+esc(s.id)+'\',this)">ဖျက်မယ်</button></div>';
+    }).join('');
+  });
+}
+function delSong(id,btn){
+  if(!confirm('ဒီသီချင်းကို ဖျက်မလား?'))return;
+  btn.disabled=true;
+  jsonp(API+'?action=del&key='+encodeURIComponent(getKey())+'&id='+encodeURIComponent(id),function(d){
+    if(d&&d.ok){loadList();}
+    else{btn.disabled=false;alert((d&&d.error==='bad key')?'Password မှားနေတယ်':'မဖျက်ရသေးဘူး — ပြန်နှိပ်ပါ');}
+  });
+}
+if(getKey()){
+  $('gateCard').style.display='none';
+  $('main').style.display='block';
+  loadList();
+}
+</script>
+</body>
+</html>

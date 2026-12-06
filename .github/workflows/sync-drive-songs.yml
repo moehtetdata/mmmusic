@@ -1,0 +1,27 @@
+name: Sync Drive songs to GitHub Pages
+
+# Automatically hosts new Drive songs on GitHub Pages so they play right
+# away on slow connections (the Drive proxy has a function time limit).
+# Runs every 5 minutes and on manual trigger.
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Sync Drive audio to Pages
+        env:
+          EDIT_KEY: ${{ secrets.MM_MUSIC_EDIT_KEY }}
+          API: https://script.google.com/macros/s/AKfycbwpdsp9-uHG9bETjofJvoKjC2aeMF9YzT1GDtxxv-KX3t3MIUK9xq2yrE40YQjLT31I/exec
+          PROXY: https://mmmusic-proxy.vercel.app
+        run: python3 .github/workflows/sync_drive_songs.py

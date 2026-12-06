@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "dev.mmmusic.app",
+        "sha256_cert_fingerprints": ["C5:38:E9:55:E7:F4:58:52:C6:1D:A0:ED:9A:ED:E5:4E:07:7F:D8:A6:A0:AD:EF:12:AD:58:5A:0F:A3:26:46:65"]
+      }
+    }]

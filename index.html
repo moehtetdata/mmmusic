@@ -21,8 +21,11 @@ header{position:sticky;top:0;z-index:40;background:radial-gradient(120% 90% at 5
 .search input::placeholder{color:#727272}
 /* Downloaded filter chip */
 .chips{display:flex;gap:8px;margin:14px 0 4px}
-.chip{border:1px solid #3a3a3a;background:#1a1a1a;color:var(--ink);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer}
+.chip{border:1px solid #3a3a3a;background:#1a1a1a;color:var(--ink);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .chip.on{background:var(--green);border-color:var(--green);color:#000}
+#dlChip svg{color:var(--gold)}
+#dlChip.on{background:linear-gradient(135deg,#f9e08a 0%,#d4af37 45%,#9c7c1e 100%);border-color:#d4af37;color:#241a02}
+#dlChip.on svg{color:#241a02}
 .chip .cnt{opacity:.75;font-weight:800}
 /* Song list */
 #songList{margin-top:6px}
@@ -87,7 +90,7 @@ footer{text-align:center;color:var(--muted2);font-size:12px;padding:18px 0 8px}
 </div></header>
 <main><div class="wrap">
   <div class="chips">
-    <button class="chip" id="dlChip">⬇️ Downloaded <span class="cnt" id="dlCount"></span></button>
+    <button class="chip" id="dlChip"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M6 11l6 6 6-6"/><path d="M4 21h16"/></svg> Downloaded <span class="cnt" id="dlCount"></span></button>
     <button class="chip" id="allChip">🎵 သီချင်းအားလုံး <span class="cnt" id="allCount"></span></button>
   </div>
   <div id="songList"><div class="state">သီချင်းတွေ ယူနေတယ်…<br><small>ခဏစောင့်ပါ</small></div></div>

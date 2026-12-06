@@ -211,10 +211,19 @@ $('fAudioFile').addEventListener('change',function(){
    instead — the link path always works. */
 function uploadFile(kind,name,mime,b64,onProgress){
   var CHUNK=2000000; /* base64 chars per chunk (~1.5 MB of audio) */
-  function post(obj){
+  function post(obj,tryNo){
+    tryNo=tryNo||1;
     return fetch(UPLOAD_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(obj)})
       .then(function(r){return r.json();})
-      .then(function(d){if(!d||!d.ok)throw new Error((d&&d.error)||'upload failed');return d;});
+      .then(function(d){if(!d||!d.ok)throw new Error((d&&d.error)||'upload failed');return d;})
+      .catch(function(err){
+        /* slow/flaky connection: retry transport failures (up to 3 tries) */
+        var retryable=(err instanceof TypeError)||(err instanceof SyntaxError);
+        if(tryNo<3&&retryable){
+          return new Promise(function(res){setTimeout(res,1500);}).then(function(){return post(obj,tryNo+1);});
+        }
+        throw err;
+      });
   }
   if(b64.length<=CHUNK){
     return post({key:getKey(),kind:kind,name:name,mime:mime,data:b64});

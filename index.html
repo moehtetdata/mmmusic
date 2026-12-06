@@ -6,20 +6,56 @@
 <title>MM Music — နားထောင်ပါ</title>
 <style>
 *{box-sizing:border-box}
-:root{--bg:#121212;--bg2:#000;--card:#1a1a1a;--card2:#242424;--green:#1DB954;--green-d:#169c46;--gold:#d4af37;--gold2:#f6d365;--ink:#fff;--muted:#b3b3b3;--muted2:#727272;--line:#2a2a2a}
+:root{--bg:#000;--panel:#121212;--card:#1F1F1F;--hover:#2A2A2A;--green:#1ED760;--gold:#d4af37;--gold2:#f6d365;--ink:#fff;--muted:#b3b3b3;--muted2:#727272}
 html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Myanmar",sans-serif}
-body{padding-bottom:132px}
+body{padding-bottom:calc(132px + env(safe-area-inset-bottom))}
 a{color:inherit}
 .wrap{max-width:720px;margin:0 auto;padding:0 16px}
 /* Header */
-header{position:sticky;top:0;z-index:40;background:radial-gradient(120% 90% at 50% 0%,rgba(29,185,84,.22) 0%,rgba(212,175,55,.10) 45%,rgba(0,0,0,0) 70%),linear-gradient(180deg,#000 0%,rgba(0,0,0,.92) 85%,rgba(0,0,0,0) 100%);padding:14px 0 10px}
+header{position:sticky;top:0;z-index:40;background:#000;padding:14px 0 10px}
 .logo{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:900;letter-spacing:.5px}
 .logo .mark{width:38px;height:38px;border-radius:50%;background:var(--green);display:grid;place-items:center;color:#000;font-size:20px;flex:none}
 .logo small{display:block;font-size:11px;font-weight:700;color:var(--muted);letter-spacing:2px}
 .search{margin-top:12px}
-.search input{width:100%;border:0;border-radius:999px;padding:12px 16px 12px 42px;font-size:15px;font-family:inherit;background:#fff;color:#111;outline:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='18' height='18' fill='none' stroke='%23727272' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:14px center}
+.search input{width:100%;border:0;border-radius:999px;padding:12px 16px 12px 42px;font-size:15px;font-family:inherit;background:#1F1F1F;color:#fff;outline:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='18' height='18' fill='none' stroke='%23b3b3b3' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:14px center}
 .search input::placeholder{color:#727272}
-/* Downloaded filter chip */
+/* Hero / playlist header */
+.hero{margin:0 -16px;padding:22px 16px 18px;background:linear-gradient(180deg,var(--hero-tint,rgba(30,215,96,.30)) 0%,#121212 78%)}
+.hero-cover{width:168px;height:168px;border-radius:8px;background:#242424;display:grid;place-items:center;font-size:52px;color:rgba(255,255,255,.75);overflow:hidden}
+.hero-cover img{width:100%;height:100%;object-fit:cover;display:block}
+.hero-kicker{margin-top:18px;font-size:11px;font-weight:800;letter-spacing:2px;color:var(--muted)}
+.hero-title{margin:4px 0 0;font-size:34px;font-weight:900;line-height:1.1;letter-spacing:-.5px}
+.hero-desc{margin:8px 0 0;font-size:14px;line-height:1.5;color:var(--muted)}
+.hero-meta{margin-top:8px;font-size:13px;font-weight:700;color:#fff}
+.hero-tools{display:flex;align-items:center;gap:22px;margin-top:18px}
+.hero-play{width:56px;height:56px;border-radius:50%;border:0;background:var(--green);color:#000;font-size:22px;cursor:pointer;font-family:inherit;display:grid;place-items:center;padding-left:3px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.hero-play:active{transform:scale(.95)}
+.hero-tool{border:0;background:none;color:var(--muted);font-size:24px;cursor:pointer;font-family:inherit;padding:6px;display:grid;place-items:center}
+.hero-tool svg{display:block}
+.hero-tool.on{color:var(--green)}
+/* Library head */
+.lib-head{padding:22px 0 6px}
+.lib-head h1{margin:0;font-size:28px;font-weight:900}
+.lib-head p{margin:6px 0 0;font-size:14px;color:var(--muted)}
+/* Shelves */
+.shelf{margin-top:22px}
+.shelf-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:12px}
+.shelf-head h2{margin:0;font-size:22px;font-weight:800}
+.showall{border:0;background:none;color:var(--muted);font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;padding:4px 0}
+.shelf-row{display:flex;gap:14px;overflow-x:auto;margin:0 -16px;padding:2px 16px 8px;scrollbar-width:none}
+.shelf-row::-webkit-scrollbar{display:none}
+.card{flex:0 0 136px;width:136px;cursor:pointer;border-radius:8px;padding:0;background:transparent}
+.card-cover{position:relative;width:136px;height:136px;border-radius:8px;background:#242424;display:grid;place-items:center;font-size:34px;color:rgba(255,255,255,.75);overflow:hidden}
+.card-cover img{width:100%;height:100%;object-fit:cover;display:block}
+.card-play{position:absolute;right:8px;bottom:8px;width:48px;height:48px;border-radius:50%;background:var(--green);color:#000;font-size:19px;display:grid;place-items:center;padding-left:2px;box-shadow:0 8px 24px rgba(0,0,0,.5);opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s}
+.card:hover .card-play{opacity:1;transform:translateY(0)}
+@media (hover:none){.card-play{opacity:1;transform:translateY(0)}}
+.card.active .card-play{opacity:1;transform:translateY(0)}
+.card-t{margin-top:10px;font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-a{margin-top:3px;font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* List head + chips */
+.list-head{margin-top:24px}
+.list-head h2{margin:0;font-size:22px;font-weight:800}
 .chips{display:flex;gap:8px;margin:14px 0 4px}
 .chip{border:1px solid #3a3a3a;background:#1a1a1a;color:var(--ink);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .chip.on{background:var(--green);border-color:var(--green);color:#000}
@@ -27,60 +63,98 @@ header{position:sticky;top:0;z-index:40;background:radial-gradient(120% 90% at 5
 #dlChip.on{background:linear-gradient(135deg,#f9e08a 0%,#d4af37 45%,#9c7c1e 100%);border-color:#d4af37;color:#241a02}
 #dlChip.on svg{color:#241a02}
 .chip .cnt{opacity:.75;font-weight:800}
-/* Song list */
+/* Song list (Spotify table) */
 #songList{margin-top:6px}
-.song{display:flex;align-items:center;gap:12px;padding:10px 8px;border-radius:12px;cursor:pointer}
-.song:hover{background:#1f1f1f}
-.song.active{background:linear-gradient(90deg,rgba(212,175,55,.16),rgba(29,185,84,.08) 60%,#222);box-shadow:inset 3px 0 0 var(--gold)}
+.song{display:flex;align-items:center;gap:10px;padding:8px;border-radius:8px;cursor:pointer}
+.song:hover{background:#2A2A2A}
 .song.active .t{color:var(--green)}
-.cover{width:56px;height:56px;border-radius:10px;flex:none;background:linear-gradient(135deg,#1DB954,#0a5c2e 55%,#121212);display:grid;place-items:center;font-size:24px;color:rgba(255,255,255,.9);overflow:hidden;position:relative;border:1px solid rgba(255,255,255,.09);box-shadow:0 4px 12px rgba(0,0,0,.45)}
+.rank{flex:none;width:20px;text-align:center;font-size:13px;color:var(--muted2)}
+.rank .r-play,.rank .r-eq{display:none}
+.rank .r-play{color:#fff;font-size:11px}
+.song:hover .rank .r-num{display:none}
+.song:hover .rank .r-play{display:inline}
+.song.active .rank .r-num,.song.active .rank .r-play{display:none}
+.song.active .rank .r-eq{display:inline-flex}
+.song.active:not(.playing) .rank .r-play{display:inline}
+.song.active:not(.playing) .rank .r-eq{display:none}
+.r-eq{align-items:flex-end;gap:2px;height:14px}
+.r-eq i{width:3px;background:var(--green);animation:eq .9s ease-in-out infinite;transform-origin:bottom}
+.r-eq i:nth-child(1){height:60%}
+.r-eq i:nth-child(2){height:100%;animation-delay:.2s}
+.r-eq i:nth-child(3){height:45%;animation-delay:.4s}
+@keyframes eq{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+.cover{width:40px;height:40px;border-radius:4px;flex:none;background:#242424;display:grid;place-items:center;font-size:17px;color:rgba(255,255,255,.8);overflow:hidden}
 .cover img{width:100%;height:100%;object-fit:cover;display:block}
-.cover .eq{position:absolute;inset:0;background:rgba(0,0,0,.45);display:none;place-items:center;font-size:20px;color:var(--green)}
-.song.active .cover .eq{display:grid}
 .meta{flex:1;min-width:0}
-.meta .t{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.meta .a{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
-.dur{font-size:12px;color:var(--muted2);flex:none;min-width:34px;text-align:right}
+.meta .t{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta .a{font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.dur{font-size:12px;color:var(--muted2);flex:none;min-width:32px;text-align:right}
 .icbtn{flex:none;width:38px;height:38px;border-radius:50%;border:0;background:#2a2a2a;color:#fff;font-size:15px;cursor:pointer;font-family:inherit;display:grid;place-items:center}
-.icbtn.play{background:var(--green);color:#000;font-size:16px}
 .icbtn.dl{width:40px;height:40px;background:linear-gradient(135deg,#f9e08a 0%,#d4af37 45%,#9c7c1e 100%);color:#241a02;box-shadow:0 0 0 1px rgba(212,175,55,.55),0 4px 14px rgba(212,175,55,.35);font-size:18px}
 .icbtn.dl svg{display:block}
 .icbtn.dl.done{background:linear-gradient(135deg,#f9e08a 0%,#d4af37 45%,#9c7c1e 100%);color:#241a02;box-shadow:0 0 0 2px rgba(212,175,55,.85),0 4px 16px rgba(212,175,55,.5)}
 .icbtn:active{transform:scale(.94)}
 .state{padding:34px 12px;text-align:center;color:var(--muted);font-size:14px;line-height:1.7}
 .state b{color:#fff}
-/* Bottom player */
-.player{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#181818;border-top:1px solid #2a2a2a;padding:10px 12px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px rgba(0,0,0,.5)}
+/* Bottom mini player */
+.player{position:fixed;left:0;right:0;bottom:calc(56px + env(safe-area-inset-bottom));z-index:50;background:#121212;padding:8px 12px}
+.prog-top{position:absolute;top:0;left:0;right:0;height:3px;background:rgba(255,255,255,.15)}
+.prog-top .fill{height:100%;background:#fff;width:0%}
 .player .in{max-width:720px;margin:0 auto}
-.p-top{display:flex;align-items:center;gap:12px}
-.p-cover{width:48px;height:48px;border-radius:8px;flex:none;background:linear-gradient(135deg,#1DB954,#0a5c2e 55%,#121212);display:grid;place-items:center;font-size:22px;color:rgba(255,255,255,.9);overflow:hidden}
+.p-top{display:flex;align-items:center;gap:12px;cursor:pointer}
+.p-cover{width:48px;height:48px;border-radius:4px;flex:none;background:#242424;display:grid;place-items:center;font-size:20px;color:rgba(255,255,255,.85);overflow:hidden}
 .p-cover img{width:100%;height:100%;object-fit:cover;display:block}
 .p-meta{flex:1;min-width:0}
 .p-meta .t{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .p-meta .a{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
-.p-btns{display:flex;align-items:center;gap:6px;flex:none}
-.p-btn{width:40px;height:40px;border-radius:50%;border:0;background:none;color:#fff;font-size:17px;cursor:pointer;font-family:inherit;display:grid;place-items:center}
-.p-btn.big{width:48px;height:48px;background:var(--green);color:#000;font-size:20px}
-.p-btn:active{transform:scale(.93)}
-.prog{display:flex;align-items:center;gap:8px;margin-top:8px}
+.p-play{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:none;color:#fff;font-size:19px;cursor:pointer;font-family:inherit;display:grid;place-items:center}
+.p-play:active{transform:scale(.93)}
+/* Bottom nav */
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:60;background:#000;display:flex;padding-bottom:env(safe-area-inset-bottom)}
+.nav-it{flex:1;border:0;background:none;color:var(--muted);font-family:inherit;cursor:pointer;padding:8px 0 9px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:700}
+.nav-it svg{width:24px;height:24px}
+.nav-it.on{color:#fff}
+/* Now Playing (full screen) */
+.np{position:fixed;inset:0;z-index:100;background:linear-gradient(180deg,var(--np-bg,rgba(30,215,96,.5)) 0%,#121212 62%),#121212;display:none;flex-direction:column;overflow-y:auto;padding:12px 20px calc(20px + env(safe-area-inset-bottom))}
+.np.open{display:flex}
+.np-top{display:flex;align-items:center;justify-content:space-between}
+.np-x{width:40px;height:40px;border:0;background:none;color:#fff;font-size:26px;cursor:pointer;font-family:inherit}
+.np-top-t{font-size:11px;font-weight:800;letter-spacing:2px;color:rgba(255,255,255,.75)}
+.np-more{width:40px;height:40px;border:0;background:none;color:#fff;font-size:20px;cursor:pointer;font-family:inherit;letter-spacing:2px}
+.np-cover{width:min(76vw,300px);aspect-ratio:1/1;border-radius:8px;background:#242424;display:grid;place-items:center;font-size:64px;color:rgba(255,255,255,.8);margin:20px auto 0;overflow:hidden;flex:none}
+.np-cover img{width:100%;height:100%;object-fit:cover;display:block}
+.np-meta{display:flex;align-items:center;gap:12px;margin-top:22px}
+.np-meta .tx{flex:1;min-width:0}
+.np-t{font-size:24px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.np-a{font-size:16px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}
+.prog{display:flex;align-items:center;gap:8px;margin-top:18px}
 .ptime{font-size:11px;color:var(--muted);min-width:34px;text-align:center;font-variant-numeric:tabular-nums}
 .bar{flex:1;height:16px;position:relative;cursor:pointer}
 .bar .track{position:absolute;left:0;right:0;top:6px;height:4px;border-radius:999px;background:#4d4d4d}
-.bar .fill{position:absolute;left:0;top:6px;height:4px;border-radius:999px;background:var(--green);width:0%}
+.bar .fill{position:absolute;left:0;top:6px;height:4px;border-radius:999px;background:#fff;width:0%}
 .bar .knob{position:absolute;top:2px;width:12px;height:12px;border-radius:50%;background:#fff;transform:translateX(-50%);left:0%;box-shadow:0 1px 4px rgba(0,0,0,.6)}
-/* Lyrics modal */
-.lyr-modal{position:fixed;inset:0;background:rgba(0,0,0,.82);display:none;align-items:flex-end;justify-content:center;z-index:80;padding:0}
-.lyr-modal.open{display:flex}
-.lyr-box{background:#181818;border-radius:24px 24px 0 0;width:100%;max-width:720px;max-height:82dvh;display:flex;flex-direction:column;padding:20px 18px calc(18px + env(safe-area-inset-bottom))}
-.lyr-box h3{margin:0;font-size:18px}
-.lyr-box .la{color:var(--muted);font-size:13px;margin-top:4px}
-.lyr-text{margin-top:14px;overflow-y:auto;white-space:pre-wrap;line-height:1.9;font-size:15px;color:#e8e8e8;flex:1;min-height:120px}
-.lyr-x{margin-top:14px;width:100%;border:0;border-radius:999px;padding:12px;background:#2a2a2a;color:#fff;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.np-ctrl{display:flex;align-items:center;justify-content:space-between;margin-top:14px}
+.np-btn{width:48px;height:48px;border:0;background:none;color:#fff;font-size:21px;cursor:pointer;font-family:inherit;display:grid;place-items:center;position:relative}
+.np-btn svg{display:block}
+.np-btn.on{color:var(--green)}
+.np-btn .rep1{display:none;position:absolute;right:8px;bottom:6px;font-size:9px;font-weight:900;color:var(--green)}
+.np-btn.rep1 .rep1{display:block}
+.np-play{width:64px;height:64px;border-radius:50%;border:0;background:var(--green);color:#000;font-size:26px;cursor:pointer;font-family:inherit;display:grid;place-items:center;padding-left:3px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.np-play:active{transform:scale(.95)}
+.np-lyr{margin-top:28px}
+.np-lyr h3{margin:0;font-size:18px;font-weight:800}
+.np-lyr-text{margin-top:12px;white-space:pre-wrap;line-height:1.9;font-size:15px;color:#e8e8e8}
+/* More sheet */
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:flex-end;justify-content:center;z-index:110}
+.sheet.open{display:flex}
+.sheet-box{background:#242424;border-radius:24px 24px 0 0;width:100%;max-width:720px;padding:10px 12px calc(16px + env(safe-area-inset-bottom))}
+.sheet-box button{display:block;width:100%;border:0;background:none;color:#fff;font-family:inherit;font-size:15px;font-weight:700;text-align:left;padding:14px 10px;cursor:pointer;border-radius:10px}
+.sheet-box button:hover{background:#2a2a2a}
 /* Toast */
-.toast{position:fixed;left:50%;bottom:140px;transform:translateX(-50%) translateY(20px);background:#fff;color:#111;font-size:13.5px;font-weight:700;padding:11px 18px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:90;max-width:92vw;text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#fff;color:#111;font-size:13.5px;font-weight:700;padding:11px 18px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:120;max-width:92vw;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 footer{text-align:center;color:var(--muted2);font-size:12px;padding:18px 0 8px}
-@media(min-width:640px){.song{padding:10px 12px}}
+@media(min-width:640px){.song{padding:8px 12px}}
 </style>
 </head>
 <body>
@@ -89,6 +163,32 @@ footer{text-align:center;color:var(--muted2);font-size:12px;padding:18px 0 8px}
   <div class="search"><input id="q" type="search" placeholder="ရှာရန်… သီချင်း / အဆိုတော်" autocomplete="off"></div>
 </div></header>
 <main><div class="wrap">
+  <section class="hero" id="hero">
+    <div class="hero-cover" id="heroCover">♪</div>
+    <div class="hero-kicker">PLAYLIST</div>
+    <h1 class="hero-title">MM Music</h1>
+    <p class="hero-desc">သီချင်းကောင်းများ စုစည်းမှု — နားထောင်ပါ၊ ဒေါင်းလုဒ်လုပ်ပြီး Offline နားထောင်ပါ</p>
+    <div class="hero-meta" id="heroMeta">0 သီချင်း</div>
+    <div class="hero-tools">
+      <button class="hero-play" id="heroPlay" aria-label="Play">▶</button>
+      <button class="hero-tool" id="heroShuffle" aria-label="Shuffle" title="Shuffle"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="M4 4l5 5"/></svg></button>
+      <button class="hero-tool" id="heroAdd" aria-label="Download all" title="အားလုံး ဒေါင်းလုဒ်">+</button>
+      <button class="hero-tool" id="heroMore" aria-label="More" title="More">•••</button>
+    </div>
+  </section>
+  <section class="lib-head" id="libHead" style="display:none">
+    <h1>Library</h1>
+    <p id="libSub">Downloaded သီချင်းများ — 0 ပုဒ်</p>
+  </section>
+  <section class="shelf" id="shelfAll" style="display:none">
+    <div class="shelf-head"><h2>သီချင်းအားလုံး</h2><button class="showall" onclick="showAll('all')">Show all</button></div>
+    <div class="shelf-row" id="shelfAllRow"></div>
+  </section>
+  <section class="shelf" id="shelfDl" style="display:none">
+    <div class="shelf-head"><h2>Downloaded</h2><button class="showall" onclick="showAll('dl')">Show all</button></div>
+    <div class="shelf-row" id="shelfDlRow"></div>
+  </section>
+  <div class="list-head"><h2 id="listTitle">သီချင်းအားလုံး</h2></div>
   <div class="chips">
     <button class="chip" id="dlChip"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M6 11l6 6 6-6"/><path d="M4 21h16"/></svg> Downloaded <span class="cnt" id="dlCount"></span></button>
     <button class="chip" id="allChip">🎵 သီချင်းအားလုံး <span class="cnt" id="allCount"></span></button>
@@ -98,30 +198,56 @@ footer{text-align:center;color:var(--muted2);font-size:12px;padding:18px 0 8px}
 </div></main>
 
 <div class="player" id="playerBar" style="display:none">
+  <div class="prog-top"><div class="fill" id="miniFill"></div></div>
   <div class="in">
     <div class="p-top">
       <div class="p-cover" id="pCover">♪</div>
       <div class="p-meta"><div class="t" id="pTitle">—</div><div class="a" id="pArtist">—</div></div>
-      <div class="p-btns">
-        <button class="p-btn" id="btnLyrics" aria-label="Lyrics" title="Lyrics">🎵</button>
-        <button class="p-btn" id="btnPrev" aria-label="Previous">⏮</button>
-        <button class="p-btn big" id="btnPlay" aria-label="Play/Pause">▶</button>
-        <button class="p-btn" id="btnNext" aria-label="Next">⏭</button>
-      </div>
-    </div>
-    <div class="prog">
-      <span class="ptime" id="tCur">0:00</span>
-      <div class="bar" id="bar"><div class="track"></div><div class="fill" id="barFill"></div><div class="knob" id="barKnob"></div></div>
-      <span class="ptime" id="tTot">0:00</span>
+      <button class="p-play" id="btnPlay" aria-label="Play/Pause">▶</button>
     </div>
   </div>
 </div>
-<div class="lyr-modal" id="lyrModal" onclick="if(event.target===this)closeLyrics()">
-  <div class="lyr-box">
-    <h3 id="lyrTitle">—</h3>
-    <div class="la" id="lyrArtist">—</div>
-    <div class="lyr-text" id="lyrText"></div>
-    <button class="lyr-x" onclick="closeLyrics()">ပိတ်မယ်</button>
+
+<nav class="bnav">
+  <button class="nav-it on" id="navHome" onclick="setView('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg><span>Home</span></button>
+  <button class="nav-it" id="navSearch" onclick="goSearch()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Search</span></button>
+  <button class="nav-it" id="navLib" onclick="setView('library')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/><path d="M8 4v5"/></svg><span>Library</span></button>
+</nav>
+
+<div class="np" id="npView">
+  <div class="np-top">
+    <button class="np-x" id="npX" aria-label="Close">⌄</button>
+    <div class="np-top-t">MM MUSIC</div>
+    <button class="np-more" id="npMore" aria-label="More">•••</button>
+  </div>
+  <div class="np-cover" id="npCover">♪</div>
+  <div class="np-meta">
+    <div class="tx"><div class="np-t" id="npTitle">—</div><div class="np-a" id="npArtist">—</div></div>
+    <button class="icbtn dl" id="npDl" aria-label="Download"></button>
+  </div>
+  <div class="prog">
+    <span class="ptime" id="tCur">0:00</span>
+    <div class="bar" id="bar"><div class="track"></div><div class="fill" id="barFill"></div><div class="knob" id="barKnob"></div></div>
+    <span class="ptime" id="tTot">0:00</span>
+  </div>
+  <div class="np-ctrl">
+    <button class="np-btn" id="npShuffle" aria-label="Shuffle"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="M4 4l5 5"/></svg></button>
+    <button class="np-btn" id="npPrev" aria-label="Previous">⏮</button>
+    <button class="np-play" id="npPlay" aria-label="Play/Pause">▶</button>
+    <button class="np-btn" id="npNext" aria-label="Next">⏭</button>
+    <button class="np-btn" id="npRepeat" aria-label="Repeat"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg><span class="rep1">1</span></button>
+  </div>
+  <div class="np-lyr">
+    <h3>Lyrics</h3>
+    <div class="np-lyr-text" id="npLyrText">Lyrics မရှိသေးဘူး</div>
+  </div>
+</div>
+
+<div class="sheet" id="moreMenu" onclick="if(event.target===this)closeMore()">
+  <div class="sheet-box">
+    <button onclick="location.href='editor.html'">🎵 Editor ဖွင့်မယ်</button>
+    <button onclick="aboutApp()">ℹ️ App အကြောင်း</button>
+    <button onclick="closeMore()">ပိတ်မယ်</button>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -136,6 +262,9 @@ var allSongs=[];
 var filtered=[];
 var currentId=null;
 var onlyDownloaded=false;
+var shuffle=false;
+var repeatMode=0;
+var currentView='home';
 var metaQueue=[], metaBusy=false;
 var audio=document.getElementById('audio');
 
@@ -150,6 +279,26 @@ function toast(msg){var t=$('toast');t.textContent=msg;t.classList.add('show');c
 function getDownloaded(){try{return JSON.parse(localStorage.getItem(DL_KEY)||'[]')||[];}catch(e){return [];}}
 function setDownloaded(a){try{localStorage.setItem(DL_KEY,JSON.stringify(a));}catch(e){}}
 function isDownloaded(id){return getDownloaded().indexOf(id)>-1;}
+/* average colour of a cover image (for cover-derived gradients); null on any failure */
+function avgColor(url,cb){
+  if(!url){cb(null);return;}
+  var img=new Image();
+  img.crossOrigin='anonymous';
+  var done=false;
+  function fin(c){if(!done){done=true;cb(c);}}
+  img.onload=function(){
+    try{
+      var cv=document.createElement('canvas');cv.width=cv.height=8;
+      var x=cv.getContext('2d');x.drawImage(img,0,0,8,8);
+      var d=x.getImageData(0,0,8,8).data,r=0,g=0,b=0,n=0;
+      for(var i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2];n++;}
+      fin([Math.round(r/n),Math.round(g/n),Math.round(b/n)]);
+    }catch(e){fin(null);}
+  };
+  img.onerror=function(){fin(null);};
+  img.src=url;
+  setTimeout(function(){fin(null);},4000);
+}
 
 /* ---------- JSONP fetch ---------- */
 function jsonp(url,cb){
@@ -165,12 +314,12 @@ function jsonp(url,cb){
 }
 function loadSongs(){
   jsonp(API,function(d){
-    if(d&&d.ok&&Array.isArray(d.songs)){allSongs=d.songs;applyFilter();}
+    if(d&&d.ok&&Array.isArray(d.songs)){allSongs=d.songs;renderHero();applyFilter();}
     else{$('songList').innerHTML='<div class="state"><b>သီချင်းတွေ မရသေးဘူး</b><br>Connection စစ်ပြီး ပြန်ဖွင့်ကြည့်ပါ</div>';}
   });
 }
 
-/* ---------- list rendering ---------- */
+/* ---------- list / shelves / hero rendering ---------- */
 function visibleSongs(){
   var q=($('q').value||'').trim().toLowerCase();
   var list=allSongs.filter(function(s){
@@ -183,47 +332,93 @@ function visibleSongs(){
 function coverHtml(s,cls){
   var c=coverUrl(s.cover);
   var img=c?'<img src="'+esc(c)+'" alt="" loading="lazy" onerror="this.remove()">':'';
-  return '<div class="'+cls+'">'+img+(c?'':'♪')+'<span class="eq">♪</span></div>';
+  return '<div class="'+cls+'">'+img+(c?'':'♪')+'</div>';
+}
+function cardHtml(s){
+  var c=coverUrl(s.cover);
+  var img=c?'<img src="'+esc(c)+'" alt="" loading="lazy" onerror="this.remove()">':'';
+  var act=s.id===currentId;
+  return '<div class="card'+(act?' active':'')+(act&&!audio.paused?' playing':'')+'" data-card="'+esc(s.id)+'" onclick="onCardTap(\''+esc(s.id)+'\')">'
+    +'<div class="card-cover">'+img+(c?'':'♪')+'<span class="card-play">'+(act&&!audio.paused?'⏸':'▶')+'</span></div>'
+    +'<div class="card-t">'+esc(s.title||'Untitled')+'</div>'
+    +'<div class="card-a">'+esc(s.artist||'—')+'</div></div>';
+}
+function renderShelves(){
+  $('shelfAllRow').innerHTML=allSongs.map(cardHtml).join('');
+  var dls=allSongs.filter(function(s){return isDownloaded(s.id);});
+  $('shelfDlRow').innerHTML=dls.map(cardHtml).join('');
+}
+function renderHero(){
+  $('heroMeta').textContent=allSongs.length?allSongs.length+' သီချင်း':'သီချင်း မရှိသေးဘူး';
+  var first=allSongs[0];
+  var c=first?coverUrl(first.cover):'';
+  $('heroCover').innerHTML=c?'<img src="'+esc(c)+'" alt="" onerror="this.remove()">♪':'♪';
+  if(c){avgColor(c,function(col){if(col){$('hero').style.setProperty('--hero-tint','rgba('+col[0]+','+col[1]+','+col[2]+',0.5)');}});}
 }
 function applyFilter(){
   filtered=visibleSongs();
   renderList(filtered);
+  renderShelves();
   var dl=getDownloaded().length;
   $('dlCount').textContent=dl?('('+dl+')'):'';
   $('allCount').textContent=allSongs.length?('('+allSongs.length+')'):'';
   $('dlChip').classList.toggle('on',onlyDownloaded);
   $('allChip').classList.toggle('on',!onlyDownloaded);
+  var q=($('q').value||'').trim();
+  $('shelfAll').style.display=(!q&&!onlyDownloaded&&allSongs.length)?'':'none';
+  $('shelfDl').style.display=(!q&&$('shelfDlRow').children.length>0)?'':'none';
+  $('listTitle').textContent=onlyDownloaded?'Downloaded':(q?'ရှာဖွေမှု ရလဒ်':'သီချင်းအားလုံး');
+  $('libSub').textContent='Downloaded သီချင်းများ — '+dl+' ပုဒ်';
   queueMeta();
 }
 function renderList(list){
   var el=$('songList');
   if(!list.length){
-    el.innerHTML='<div class="state">'+(onlyDownloaded?'<b>ဒေါင်းလုဒ်လုပ်ထားတာ မရှိသေးဘူး</b><br>သီချင်းတစ်ပုဒ်ရဲ့ ရွှေရောင် Download ခလုတ်ကို နှိပ်ပြီး ဒေါင်းလုဒ်လုပ်ပါ':'<b>သီချင်း မရှိသေးဘူး</b><br>Developer က သီချင်းတွေ ဖြည့်ပေးပါလိမ့်မယ်')+'</div>';
+    var q=($('q').value||'').trim();
+    el.innerHTML='<div class="state">'+(q?'<b>ရှာမတွေ့ဘူး</b><br>"'+esc(q)+'" နဲ့ ကိုက်ညီတာ မရှိဘူး':(onlyDownloaded?'<b>ဒေါင်းလုဒ်လုပ်ထားတာ မရှိသေးဘူး</b><br>သီချင်းတစ်ပုဒ်ရဲ့ ရွှေရောင် Download ခလုတ်ကို နှိပ်ပြီး ဒေါင်းလုဒ်လုပ်ပါ':'<b>သီချင်း မရှိသေးဘူး</b><br>Developer က သီချင်းတွေ ဖြည့်ပေးပါလိမ့်မယ်'))+'</div>';
     return;
   }
-  el.innerHTML=list.map(function(s){
+  el.innerHTML=list.map(function(s,i){
     var dl=isDownloaded(s.id);
     var act=s.id===currentId;
-    return '<div class="song'+(act?' active':'')+'" data-id="'+esc(s.id)+'" onclick="onRowTap(event,\''+esc(s.id)+'\')">'
+    return '<div class="song'+(act?' active':'')+(act&&!audio.paused?' playing':'')+'" data-id="'+esc(s.id)+'" onclick="onRowTap(event,\''+esc(s.id)+'\')">'
+      +'<span class="rank"><span class="r-num">'+(i+1)+'</span><span class="r-play">▶</span><span class="r-eq"><i></i><i></i><i></i></span></span>'
       +coverHtml(s,'cover')
       +'<div class="meta"><div class="t">'+esc(s.title||'Untitled')+'</div><div class="a">'+esc(s.artist||'—')+'</div></div>'
       +'<span class="dur" data-dur="'+esc(s.id)+'">--:--</span>'
       +'<button class="icbtn dl'+(dl?' done':'')+'" data-dl="'+esc(s.id)+'" onclick="onDownloadTap(event,\''+esc(s.id)+'\')" aria-label="Download">'+(dl?'✓':DL_SVG)+'</button>'
-      +'<button class="icbtn play" onclick="onRowTap(event,\''+esc(s.id)+'\')" aria-label="Play">'+(act&&!audio.paused?'⏸':'▶')+'</button>'
       +'</div>';
   }).join('');
 }
+function syncPlayIcons(){
+  var ic=audio.paused?'▶':'⏸';
+  $('btnPlay').textContent=ic;
+  $('npPlay').textContent=ic;
+}
+function syncShuffleUI(){
+  $('heroShuffle').classList.toggle('on',shuffle);
+  $('npShuffle').classList.toggle('on',shuffle);
+}
 function updateRowStates(){
-  var rows=document.querySelectorAll('.song');
-  rows.forEach(function(r){
+  document.querySelectorAll('.song').forEach(function(r){
     var id=r.getAttribute('data-id');
     var act=id===currentId;
     r.classList.toggle('active',act);
-    var pb=r.querySelector('.icbtn.play');
-    if(pb)pb.textContent=(act&&!audio.paused)?'⏸':'▶';
+    r.classList.toggle('playing',act&&!audio.paused);
     var db=r.querySelector('[data-dl]');
     if(db){var dl=isDownloaded(id);db.classList.toggle('done',dl);db.innerHTML=dl?'✓':DL_SVG;}
   });
+  document.querySelectorAll('.card').forEach(function(c){
+    var id=c.getAttribute('data-card');
+    var act=id===currentId;
+    c.classList.toggle('active',act);
+    c.classList.toggle('playing',act&&!audio.paused);
+    var pb=c.querySelector('.card-play');
+    if(pb)pb.textContent=(act&&!audio.paused)?'⏸':'▶';
+  });
+  var npd=$('npDl');
+  if(npd&&currentId){var dl=isDownloaded(currentId);npd.classList.toggle('done',dl);npd.innerHTML=dl?'✓':DL_SVG;}
+  syncPlayIcons();
 }
 
 /* ---------- durations (sequential metadata preload) ---------- */
@@ -264,6 +459,11 @@ function playSong(id){
   $('pArtist').textContent=s.artist||'—';
   var c=coverUrl(s.cover);
   $('pCover').innerHTML=c?'<img src="'+esc(c)+'" alt="" onerror="this.remove()">♪':'♪';
+  $('npTitle').textContent=s.title||'Untitled';
+  $('npArtist').textContent=s.artist||'—';
+  $('npCover').innerHTML=c?'<img src="'+esc(c)+'" alt="" onerror="this.remove()">♪':'♪';
+  var l=String(s.lyrics||'').replace(/^\s+|\s+$/g,'');
+  $('npLyrText').textContent=l?l:'Lyrics မရှိသေးဘူး';
   $('playerBar').style.display='block';
   $('tTot').textContent='--:--';
   updateRowStates();
@@ -278,16 +478,50 @@ function step(d){
   var idx=-1;
   for(var i=0;i<filtered.length;i++)if(filtered[i].id===currentId)idx=i;
   if(idx<0){playSong(filtered[0].id);return;}
-  var n=(idx+d+filtered.length)%filtered.length;
-  playSong(filtered[n].id);
+  if(shuffle&&d>0&&filtered.length>1){
+    var n;
+    do{n=Math.floor(Math.random()*filtered.length);}while(n===idx);
+    playSong(filtered[n].id);
+    return;
+  }
+  var n2=(idx+d+filtered.length)%filtered.length;
+  playSong(filtered[n2].id);
+}
+function heroPlay(){
+  if(!filtered.length){toast('သီချင်း မရှိသေးဘူး');return;}
+  if(currentId===filtered[0].id){togglePlay();return;}
+  playSong(filtered[0].id);
+}
+function toggleShuffle(playRandom){
+  shuffle=!shuffle;
+  syncShuffleUI();
+  if(shuffle){
+    toast('Shuffle ဖွင့်ပြီ');
+    if(playRandom&&filtered.length){var n=Math.floor(Math.random()*filtered.length);playSong(filtered[n].id);}
+  }else{
+    toast('Shuffle ပိတ်ပြီ');
+  }
+}
+function cycleRepeat(){
+  repeatMode=(repeatMode+1)%3;
+  var b=$('npRepeat');
+  b.classList.toggle('on',repeatMode>0);
+  b.classList.toggle('rep1',repeatMode===2);
+  toast(repeatMode===0?'Repeat ပိတ်ပြီ':repeatMode===1?'Repeat All':'Repeat One');
 }
 function onRowTap(ev,id){
   if(ev.target&&ev.target.closest&&ev.target.closest('[data-dl]'))return;
   if(id===currentId){togglePlay();}else{playSong(id);}
 }
-audio.addEventListener('play',function(){$('btnPlay').textContent='⏸';updateRowStates();});
-audio.addEventListener('pause',function(){$('btnPlay').textContent='▶';updateRowStates();});
-audio.addEventListener('ended',function(){step(1);});
+function onCardTap(id){
+  if(id===currentId){togglePlay();}else{playSong(id);}
+}
+audio.addEventListener('play',function(){syncPlayIcons();updateRowStates();});
+audio.addEventListener('pause',function(){syncPlayIcons();updateRowStates();});
+audio.addEventListener('ended',function(){
+  if(repeatMode===2){audio.currentTime=0;audio.play().catch(function(){});return;}
+  step(1);
+});
 audio.addEventListener('loadedmetadata',function(){
   $('tTot').textContent=fmt(audio.duration);
   var el=document.querySelector('[data-dur="'+currentId+'"]');
@@ -298,6 +532,7 @@ audio.addEventListener('timeupdate',function(){
   var p=audio.currentTime/audio.duration*100;
   $('barFill').style.width=p+'%';
   $('barKnob').style.left=p+'%';
+  $('miniFill').style.width=p+'%';
   $('tCur').textContent=fmt(audio.currentTime);
 });
 audio.addEventListener('error',function(){
@@ -305,21 +540,20 @@ audio.addEventListener('error',function(){
     toast('Offline — ဒေါင်းလုဒ်လုပ်ထားတဲ့ သီချင်းပဲ ဖွင့်လို့ရပါတယ်');
   }
 });
-$('btnPlay').addEventListener('click',togglePlay);
-$('btnPrev').addEventListener('click',function(){step(-1);});
-$('btnNext').addEventListener('click',function(){step(1);});
-$('btnLyrics').addEventListener('click',openLyrics);
-document.querySelector('.p-meta').addEventListener('click',openLyrics);
-function openLyrics(){
-  var s=songById(currentId);
-  if(!s){toast('သီချင်း မရွေးရသေးဘူး');return;}
-  $('lyrTitle').textContent=s.title||'Untitled';
-  $('lyrArtist').textContent=s.artist||'—';
-  var l=String(s.lyrics||'').replace(/^\s+|\s+$/g,'');
-  $('lyrText').textContent=l?l:'Lyrics မရှိသေးဘူး';
-  $('lyrModal').classList.add('open');
-}
-function closeLyrics(){$('lyrModal').classList.remove('open');}
+$('btnPlay').addEventListener('click',function(ev){ev.stopPropagation();togglePlay();});
+document.querySelector('.p-top').addEventListener('click',openNowPlaying);
+$('npPlay').addEventListener('click',togglePlay);
+$('npPrev').addEventListener('click',function(){step(-1);});
+$('npNext').addEventListener('click',function(){step(1);});
+$('npShuffle').addEventListener('click',function(){toggleShuffle(false);});
+$('npRepeat').addEventListener('click',cycleRepeat);
+$('heroPlay').addEventListener('click',heroPlay);
+$('heroShuffle').addEventListener('click',function(){toggleShuffle(true);});
+$('heroAdd').addEventListener('click',downloadAll);
+$('heroMore').addEventListener('click',openMore);
+$('npMore').addEventListener('click',openMore);
+$('npX').addEventListener('click',closeNowPlaying);
+$('npDl').addEventListener('click',function(ev){if(currentId)onDownloadTap(ev,currentId);});
 $('bar').addEventListener('click',function(ev){
   if(!audio.duration)return;
   var r=ev.currentTarget.getBoundingClientRect();
@@ -329,6 +563,61 @@ $('bar').addEventListener('click',function(ev){
 $('q').addEventListener('input',applyFilter);
 $('dlChip').addEventListener('click',function(){onlyDownloaded=true;applyFilter();});
 $('allChip').addEventListener('click',function(){onlyDownloaded=false;applyFilter();});
+
+/* ---------- Now Playing ---------- */
+function openNowPlaying(){
+  var s=songById(currentId);
+  if(!s){toast('သီချင်း မရွေးရသေးဘူး');return;}
+  var c=coverUrl(s.cover);
+  avgColor(c,function(col){
+    $('npView').style.setProperty('--np-bg',col?('rgba('+col[0]+','+col[1]+','+col[2]+',0.85)'):'rgba(30,215,96,0.5)');
+  });
+  updateRowStates();
+  $('npView').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeNowPlaying(){
+  $('npView').classList.remove('open');
+  document.body.style.overflow='';
+}
+
+/* ---------- views / nav ---------- */
+function setView(v){
+  currentView=v;
+  if(v==='library'){
+    onlyDownloaded=true;
+    $('hero').style.display='none';
+    $('libHead').style.display='block';
+  }else{
+    onlyDownloaded=false;
+    $('hero').style.display='block';
+    $('libHead').style.display='none';
+  }
+  $('navHome').classList.toggle('on',v==='home');
+  $('navLib').classList.toggle('on',v==='library');
+  $('navSearch').classList.remove('on');
+  applyFilter();
+  window.scrollTo(0,0);
+}
+function goSearch(){
+  if(currentView!=='home')setView('home');
+  $('navSearch').classList.add('on');
+  $('navHome').classList.remove('on');
+  $('navLib').classList.remove('on');
+  window.scrollTo(0,0);
+  setTimeout(function(){$('q').focus();},80);
+}
+function showAll(which){
+  if(which==='dl'){onlyDownloaded=true;}else{onlyDownloaded=false;}
+  applyFilter();
+  var y=$('listTitle').getBoundingClientRect().top+window.scrollY-8;
+  window.scrollTo({top:y,behavior:'smooth'});
+}
+
+/* ---------- more menu ---------- */
+function openMore(){$('moreMenu').classList.add('open');}
+function closeMore(){$('moreMenu').classList.remove('open');}
+function aboutApp(){closeMore();toast('MM Music — Developer က သီချင်းတွေ ဖြည့်ပေးပါတယ်');}
 
 /* ---------- download / offline ---------- */
 function onDownloadTap(ev,id){
@@ -365,6 +654,24 @@ function onDownloadTap(ev,id){
     toast('ဒေါင်းလုဒ် မရသေးဘူး — Connection စစ်ပြီး ပြန်နှိပ်ပါ');
   });
 }
+function downloadAll(){
+  if(!('caches' in window)){toast('ဒီ Browser က Offline သိမ်းလို့ မရဘူး');return;}
+  var list=filtered.slice();
+  if(!list.length){toast('သီချင်း မရှိသေးဘူး');return;}
+  var pending=list.filter(function(s){return !isDownloaded(s.id);});
+  if(!pending.length){toast('အားလုံး ဒေါင်းလုဒ်ပြီးသားပါ ✓');return;}
+  toast('သီချင်း '+pending.length+' ပုဒ် ဒေါင်းလုဒ်လုပ်နေတယ်…');
+  var i=0;
+  function next(){
+    if(i>=pending.length){applyFilter();toast('✓ အားလုံး ဒေါင်းလုဒ်ပြီးပြီ');return;}
+    var s=pending[i++];
+    var url=audioUrl(s.audio);
+    caches.open(CACHE_NAME).then(function(c){return fetch(url,{mode:'no-cors'}).then(function(r){return c.put(url,r);});}).then(function(){
+      var l=getDownloaded();if(l.indexOf(s.id)<0)l.push(s.id);setDownloaded(l);updateRowStates();next();
+    }).catch(function(){next();});
+  }
+  next();
+}
 
 /* ---------- service worker ---------- */
 try{
@@ -374,6 +681,7 @@ try{
 }catch(e){}
 
 /* ---------- boot ---------- */
+$('npDl').innerHTML=DL_SVG;
 loadSongs();
 </script>
 </body>

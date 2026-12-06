@@ -507,6 +507,7 @@ function playSong(id){
   updateRowStates();
   isWaiting=true;syncPlayIcons();
   audio.play().catch(function(){/* gesture / offline handled by error event */});
+  updateMediaSession();
 }
 function togglePlay(){
   if(!currentId){if(filtered.length)playSong(filtered[0].id);return;}
@@ -555,8 +556,36 @@ function onRowTap(ev,id){
 function onCardTap(id){
   if(id===currentId){togglePlay();}else{playSong(id);}
 }
-audio.addEventListener('play',function(){syncPlayIcons();updateRowStates();});
-audio.addEventListener('pause',function(){isWaiting=false;syncPlayIcons();updateRowStates();});
+/* ---------- Media Session: show the song in the phone's notification bar ---------- */
+function updateMediaSession(){
+  if(!('mediaSession' in navigator))return;
+  var s=songById(currentId);
+  if(!s)return;
+  try{
+    var art=[];
+    var c=coverUrl(s.cover);
+    if(c)art=[{src:c,sizes:'512x512',type:'image/jpeg'}];
+    navigator.mediaSession.metadata=new MediaMetadata({
+      title:s.title||'Untitled',
+      artist:s.artist||'—',
+      album:'MM Music',
+      artwork:art
+    });
+    navigator.mediaSession.playbackState=audio.paused?'paused':'playing';
+  }catch(e){}
+}
+function setupMediaSession(){
+  if(!('mediaSession' in navigator))return;
+  try{
+    navigator.mediaSession.setActionHandler('play',function(){audio.play().catch(function(){});});
+    navigator.mediaSession.setActionHandler('pause',function(){audio.pause();});
+    navigator.mediaSession.setActionHandler('previoustrack',function(){step(-1);});
+    navigator.mediaSession.setActionHandler('nexttrack',function(){step(1);});
+  }catch(e){}
+}
+setupMediaSession();
+audio.addEventListener('play',function(){syncPlayIcons();updateRowStates();updateMediaSession();});
+audio.addEventListener('pause',function(){isWaiting=false;syncPlayIcons();updateRowStates();updateMediaSession();});
 audio.addEventListener('waiting',function(){isWaiting=true;syncPlayIcons();});
 audio.addEventListener('playing',function(){isWaiting=false;syncPlayIcons();});
 audio.addEventListener('canplay',function(){isWaiting=false;syncPlayIcons();});

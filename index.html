@@ -169,6 +169,7 @@ header{position:sticky;top:0;z-index:40;background:#000;padding:14px 0 10px}
 .toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#fff;color:#111;font-size:13.5px;font-weight:700;padding:11px 18px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:120;max-width:92vw;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 footer{text-align:center;color:var(--muted2);font-size:12px;padding:18px 0 8px}
+footer a{color:var(--green);text-decoration:none}
 @media(min-width:640px){.song{padding:8px 12px}}
 </style>
 </head>
@@ -306,7 +307,7 @@ my:{
   songs:'သီချင်း',noSongs:'သီချင်း မရှိသေးဘူး',allSongs:'သီချင်းအားလုံး',searchResults:'ရှာဖွေမှု ရလဒ်',
   dlSongs:'Downloaded သီချင်းများ — {n} ပုဒ်',
   loading:'သီချင်းတွေ ယူနေတယ်…<br><small>ခဏစောင့်ပါ</small>',
-  footer:'MM Music — Developer က သီချင်းတွေ ဖြည့်ပေးပါတယ်<br>Download လုပ်ထားတဲ့ သီချင်းတွေက App ထဲမှာပဲ သိမ်းထားတယ်',
+  footer:'MM Music — Developer က သီချင်းတွေ ဖြည့်ပေးပါတယ်<br>Download လုပ်ထားတဲ့ သီချင်းတွေက App ထဲမှာပဲ သိမ်းထားတယ်<br><a href="privacy.html">Privacy Policy</a>',
   noLyrics:'Lyrics မရှိသေးဘူး',editor:'🎵 Editor ဖွင့်မယ်',about:'ℹ️ App အကြောင်း',close:'ပိတ်မယ်',dlAll:'အားလုံး ဒေါင်းလုဒ်',
   loadFail:'<b>သီချင်းတွေ မရသေးဘူး</b><br>Connection စစ်ပြီး ပြန်ဖွင့်ကြည့်ပါ',
   notFound:'<b>ရှာမတွေ့ဘူး</b><br>"{q}" နဲ့ ကိုက်ညီတာ မရှိဘူး',
@@ -334,7 +335,7 @@ en:{
   songs:'songs',noSongs:'No songs yet',allSongs:'All Songs',searchResults:'Search Results',
   dlSongs:'Downloaded songs — {n}',
   loading:'Loading songs…<br><small>Please wait</small>',
-  footer:'MM Music — The developer adds the songs<br>Downloaded songs are stored inside the app only',
+  footer:'MM Music — The developer adds the songs<br>Downloaded songs are stored inside the app only<br><a href="privacy.html">Privacy Policy</a>',
   noLyrics:'No lyrics yet',editor:'🎵 Open Editor',about:'ℹ️ About App',close:'Close',dlAll:'Download all',
   loadFail:"<b>Couldn't load songs</b><br>Check your connection and reopen",
   notFound:'<b>Not found</b><br>Nothing matches "{q}"',

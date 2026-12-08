@@ -69,6 +69,24 @@ header{position:sticky;top:0;z-index:40;background:#000;padding:14px 0 10px}
 .chip .cnt{opacity:.75;font-weight:800}
 /* Song list (Spotify table) */
 #songList{margin-top:6px}
+/* ---------- YouTube search results + player ---------- */
+#ytSection{margin-top:18px}
+.yt-row{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid #222;cursor:pointer}
+.yt-row:active{background:#1a1a1a}
+.yt-thumb{width:96px;height:54px;border-radius:8px;object-fit:cover;background:#222;flex:none}
+.yt-meta{flex:1;min-width:0}
+.yt-t{font-size:15px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yt-c{font-size:13px;color:#b3b3b3;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yt-play{width:34px;height:34px;border-radius:50%;background:#1ed760;color:#000;border:0;font-size:14px;flex:none;cursor:pointer}
+#ytPlayerWrap{position:fixed;left:0;right:0;bottom:0;z-index:60;background:rgba(0,0,0,.85);padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:center}
+#ytPlayerBox{width:100%;max-width:520px}
+#ytPlayer{width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden}
+#ytPlayer iframe{width:100%;height:100%;border:0}
+.yt-bar{display:flex;align-items:center;gap:10px;margin-top:8px}
+.yt-bar .yt-meta{flex:1;min-width:0}
+#ytNowTitle{font-size:14px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ytNowChan{font-size:12px;color:#b3b3b3}
+#ytClose{width:34px;height:34px;border-radius:50%;background:#2a2a2a;color:#fff;border:0;font-size:15px;cursor:pointer;flex:none}
 .song{display:flex;align-items:center;gap:10px;padding:8px;border-radius:8px;cursor:pointer}
 .song:hover{background:#2A2A2A}
 .song.active .t{color:var(--green)}
@@ -211,6 +229,10 @@ footer a{color:var(--green);text-decoration:none}
     <button class="chip" id="allChip"><span id="allChipLabel">🎵 သီချင်းအားလုံး</span> <span class="cnt" id="allCount"></span></button>
   </div>
   <div id="songList"><div class="state" id="loadingState">သီချင်းတွေ ယူနေတယ်…<br><small>ခဏစောင့်ပါ</small></div></div>
+  <div id="ytSection" style="display:none">
+    <div class="list-head"><h2 id="ytTitle">YouTube မှ</h2></div>
+    <div id="ytList"></div>
+  </div>
   <footer id="footText">MM Music — Developer က သီချင်းတွေ ဖြည့်ပေးပါတယ်<br>Download လုပ်ထားတဲ့ သီချင်းတွေက App ထဲမှာပဲ သိမ်းထားတယ်</footer>
 </div></main>
 
@@ -279,6 +301,15 @@ footer a{color:var(--green);text-decoration:none}
   </div>
 </div>
 <div class="toast" id="toast"></div>
+<div id="ytPlayerWrap" style="display:none">
+  <div id="ytPlayerBox">
+    <div id="ytPlayer"></div>
+    <div class="yt-bar">
+      <div class="yt-meta"><div id="ytNowTitle">—</div><div id="ytNowChan">—</div></div>
+      <button id="ytClose" onclick="closeYT()" aria-label="Close">✕</button>
+    </div>
+  </div>
+</div>
 <audio id="audio" preload="metadata"></audio>
 
 <script>
@@ -305,7 +336,7 @@ var I18N={
 my:{
   searchPh:'ရှာရန်… သီချင်း / အဆိုတော်',
   heroDesc:'သီချင်းကောင်းများ စုစည်းမှု — နားထောင်ပါ၊ ဒေါင်းလုဒ်လုပ်ပြီး Offline နားထောင်ပါ',
-  songs:'သီချင်း',noSongs:'သီချင်း မရှိသေးဘူး',allSongs:'သီချင်းအားလုံး',searchResults:'ရှာဖွေမှု ရလဒ်',
+  songs:'သီချင်း',noSongs:'သီချင်း မရှိသေးဘူး',allSongs:'သီချင်းအားလုံး',searchResults:'ရှာဖွေမှု ရလဒ်',ytFrom:'YouTube မှ',
   dlSongs:'Downloaded သီချင်းများ — {n} ပုဒ်',
   loading:'သီချင်းတွေ ယူနေတယ်…<br><small>ခဏစောင့်ပါ</small>',
   footer:'MM Music — Developer က သီချင်းတွေ ဖြည့်ပေးပါတယ်<br>Download လုပ်ထားတဲ့ သီချင်းတွေက App ထဲမှာပဲ သိမ်းထားတယ်<br><a href="privacy.html">Privacy Policy</a>',
@@ -333,7 +364,7 @@ my:{
 en:{
   searchPh:'Search… songs / artists',
   heroDesc:'A collection of great songs — listen, download and enjoy offline',
-  songs:'songs',noSongs:'No songs yet',allSongs:'All Songs',searchResults:'Search Results',
+  songs:'songs',noSongs:'No songs yet',allSongs:'All Songs',searchResults:'Search Results',ytFrom:'From YouTube',
   dlSongs:'Downloaded songs — {n}',
   loading:'Loading songs…<br><small>Please wait</small>',
   footer:'MM Music — The developer adds the songs<br>Downloaded songs are stored inside the app only<br><a href="privacy.html">Privacy Policy</a>',
@@ -366,6 +397,7 @@ function applyLang(){
   $('heroDesc').textContent=t('heroDesc');
   $('heroAdd').title=t('dlAll');
   $('shelfAllTitle').textContent=t('allSongs');
+  $('ytTitle').textContent=t('ytFrom');
   $('shelfDlTitle').textContent='Downloaded';
   $('allChipLabel').textContent='🎵 '+t('allSongs');
   $('footText').innerHTML=t('footer');
@@ -391,6 +423,72 @@ function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').
 function driveId(u){var s=String(u||'').trim();var m=s.match(/\/file\/d\/([A-Za-z0-9_-]+)/)||s.match(/[?&]id=([A-Za-z0-9_-]+)/);if(m)return m[1];if(/^[A-Za-z0-9_-]{10,}$/.test(s))return s;return '';}
 var PROXY_AUDIO='https://mmmusic-proxy.vercel.app/audio?id=';
 var PROXY_BASE='https://mmmusic-proxy.vercel.app';
+var YT_API_KEY='AIzaSyC3UcEDsaRKXnwECpNP-HQgcs8AV2kB-Lw'; /* YouTube Data API v3, restricted to youtube.googleapis.com */
+/* ---------- YouTube search + player ---------- */
+var ytPlayer=null, ytReady=false, ytTimer=null, ytCurrent=null;
+function loadYTApi(){
+  if(window.YT&&window.YT.Player){ ytReady=true; return; }
+  if(document.querySelector('script[src*="youtube.com/iframe_api"]')) return;
+  var tag=document.createElement('script');
+  tag.src='https://www.youtube.com/iframe_api';
+  document.head.appendChild(tag);
+}
+window.onYouTubeIframeAPIReady=function(){ ytReady=true; };
+function ytSearch(q){
+  var box=$('ytSection'), list=$('ytList');
+  if(!q||q.length<2){ if(box)box.style.display='none'; if(list)list.innerHTML=''; return; }
+  if(!YT_API_KEY||YT_API_KEY.indexOf('__')===0){ if(box)box.style.display='none'; return; }
+  fetch('https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoCategoryId=10&maxResults=10&q='+encodeURIComponent(q)+'&key='+YT_API_KEY)
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      var items=(d&&d.items)||[];
+      if(!items.length){ if(box)box.style.display='none'; if(list)list.innerHTML=''; return; }
+      list.innerHTML=items.map(function(it){
+        var id=it.id&&it.id.videoId||'';
+        var sn=it.snippet||{};
+        var th=(sn.thumbnails&&(sn.thumbnails.medium||sn.thumbnails.default)||{}).url||'';
+        var title=sn.title||'';
+        var chan=sn.channelTitle||'';
+        return '<div class="yt-row" onclick="playYouTube(\''+id+'\',\''+esc(title).replace(/'/g,'\\\'')+'\',\''+esc(chan).replace(/'/g,'\\\'')+'\')">'
+          +'<img class="yt-thumb" src="'+esc(th)+'" alt="">'
+          +'<div class="yt-meta"><div class="yt-t">'+esc(title)+'</div><div class="yt-c">'+esc(chan)+' • YouTube</div></div>'
+          +'<button class="yt-play">▶</button></div>';
+      }).join('');
+      box.style.display='';
+    })
+    .catch(function(){ if(box)box.style.display='none'; });
+}
+function ytSearchDebounced(q){
+  clearTimeout(ytTimer);
+  ytTimer=setTimeout(function(){ ytSearch(q); }, 600);
+}
+function playYouTube(videoId,title,chan){
+  if(!videoId) return;
+  /* Pause the local MP3 player when a YouTube song starts. */
+  try{ audio.pause(); }catch(e){}
+  ytCurrent={id:videoId,title:title,chan:chan};
+  $('ytNowTitle').textContent=title||'';
+  $('ytNowChan').textContent=(chan||'')+' • YouTube';
+  $('ytPlayerWrap').style.display='flex';
+  loadYTApi();
+  var start=function(){
+    if(window.YT&&window.YT.Player){
+      if(ytPlayer){ try{ ytPlayer.loadVideoById(videoId); }catch(e){} }
+      else{
+        ytPlayer=new YT.Player('ytPlayer',{videoId:videoId,playerVars:{autoplay:1,rel:0},events:{onReady:function(ev){ try{ev.target.playVideo();}catch(e){} }}});
+      }
+    } else {
+      setTimeout(start, 400);
+    }
+  };
+  start();
+}
+function stopYT(){
+  if(ytPlayer){ try{ ytPlayer.stopVideo(); }catch(e){} }
+  $('ytPlayerWrap').style.display='none';
+  ytCurrent=null;
+}
+function closeYT(){ stopYT(); }
 var VAPID_PUBLIC_KEY='BLvThEj3rgrUcKThFny_IfBq8b2th16SAdhEEsdqq_PTUSiuaBpITYC-N4QE3noN2dxemYIlIK1oi_PRBNwg2do';
 function urlB64ToUint8Array(b64){
   var p='='.repeat((4-b64.length%4)%4);
@@ -682,6 +780,10 @@ function playSong(id){
   var s=songById(id);
   if(!s)return;
   currentId=id;
+  /* Stop any YouTube song that is playing. */
+  try{ if(ytPlayer) ytPlayer.stopVideo(); }catch(e){}
+  try{ $('ytPlayerWrap').style.display='none'; }catch(e){}
+  ytCurrent=null;
   /* Stop the metadata preload pump: on a slow connection its fetches for
      other songs compete with this song's audio, delaying the start. */
   metaQueue=[];
@@ -833,7 +935,7 @@ $('bar').addEventListener('click',function(ev){
   var p=Math.min(1,Math.max(0,(ev.clientX-r.left)/r.width));
   audio.currentTime=p*audio.duration;
 });
-$('q').addEventListener('input',function(){artistFilter=null;applyFilter();});
+$('q').addEventListener('input',function(){artistFilter=null;applyFilter();ytSearchDebounced(($('q').value||'').trim());});
 $('dlChip').addEventListener('click',function(){artistFilter=null;onlyDownloaded=true;applyFilter();});
 $('allChip').addEventListener('click',function(){artistFilter=null;onlyDownloaded=false;applyFilter();});
 

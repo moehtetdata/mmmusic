@@ -423,7 +423,7 @@ function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').
 function driveId(u){var s=String(u||'').trim();var m=s.match(/\/file\/d\/([A-Za-z0-9_-]+)/)||s.match(/[?&]id=([A-Za-z0-9_-]+)/);if(m)return m[1];if(/^[A-Za-z0-9_-]{10,}$/.test(s))return s;return '';}
 var PROXY_AUDIO='https://mmmusic-proxy.vercel.app/audio?id=';
 var PROXY_BASE='https://mmmusic-proxy.vercel.app';
-var YT_API_KEY='AIzaSyC3UcEDsaRKXnwECpNP-HQgcs8AV2kB-Lw'; /* YouTube Data API v3, restricted to youtube.googleapis.com */
+/* YouTube search goes through the proxy so the API key stays server-side (see /api/yt-search). */
 /* ---------- YouTube search + player ---------- */
 var ytPlayer=null, ytReady=false, ytTimer=null, ytCurrent=null;
 function loadYTApi(){
@@ -437,8 +437,7 @@ window.onYouTubeIframeAPIReady=function(){ ytReady=true; };
 function ytSearch(q){
   var box=$('ytSection'), list=$('ytList');
   if(!q||q.length<2){ if(box)box.style.display='none'; if(list)list.innerHTML=''; return; }
-  if(!YT_API_KEY||YT_API_KEY.indexOf('__')===0){ if(box)box.style.display='none'; return; }
-  fetch('https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoCategoryId=10&maxResults=50&q='+encodeURIComponent(q)+'&key='+YT_API_KEY)
+  fetch(PROXY_BASE+'/api/yt-search?q='+encodeURIComponent(q))
     .then(function(r){ return r.json(); })
     .then(function(d){
       var items=(d&&d.items)||[];

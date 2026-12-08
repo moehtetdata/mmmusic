@@ -267,6 +267,7 @@ footer a{color:var(--green);text-decoration:none}
       <button class="lang-btn" id="langEn" onclick="setLang('en')">English</button>
     </div>
     <button id="moreAbout" onclick="aboutApp()">ℹ️ App အကြောင်း</button>
+    <button id="moreNotif" onclick="enableNotif()">🔔 Notification ဖွင့်မယ်</button>
     <button id="moreClose" onclick="closeMore()">ပိတ်မယ်</button>
   </div>
 </div>
@@ -308,7 +309,7 @@ my:{
   dlSongs:'Downloaded သီချင်းများ — {n} ပုဒ်',
   loading:'သီချင်းတွေ ယူနေတယ်…<br><small>ခဏစောင့်ပါ</small>',
   footer:'MM Music — Developer က သီချင်းတွေ ဖြည့်ပေးပါတယ်<br>Download လုပ်ထားတဲ့ သီချင်းတွေက App ထဲမှာပဲ သိမ်းထားတယ်<br><a href="privacy.html">Privacy Policy</a>',
-  noLyrics:'Lyrics မရှိသေးဘူး',editor:'🎵 Editor ဖွင့်မယ်',about:'ℹ️ App အကြောင်း',close:'ပိတ်မယ်',dlAll:'အားလုံး ဒေါင်းလုဒ်',
+  noLyrics:'Lyrics မရှိသေးဘူး',editor:'🎵 Editor ဖွင့်မယ်',about:'ℹ️ App အကြောင်း',close:'ပိတ်မယ်',dlAll:'အားလုံး ဒေါင်းလုဒ်',notifAsk:'သီချင်းအသစ် ရောက်ရင် Notification ပို့ပေးရမလား?',notifBtn:'🔔 Notification ဖွင့်မယ်',notifOn:'🔔 Notification ဖွင့်ပြီးပြီ',notifFail:'Notification ဖွင့်မရသေးဘူး',
   loadFail:'<b>သီချင်းတွေ မရသေးဘူး</b><br>Connection စစ်ပြီး ပြန်ဖွင့်ကြည့်ပါ',
   notFound:'<b>ရှာမတွေ့ဘူး</b><br>"{q}" နဲ့ ကိုက်ညီတာ မရှိဘူး',
   noDl:'<b>ဒေါင်းလုဒ်လုပ်ထားတာ မရှိသေးဘူး</b><br>သီချင်းတစ်ပုဒ်ရဲ့ ရွှေရောင် Download ခလုတ်ကို နှိပ်ပြီး ဒေါင်းလုဒ်လုပ်ပါ',
@@ -336,7 +337,7 @@ en:{
   dlSongs:'Downloaded songs — {n}',
   loading:'Loading songs…<br><small>Please wait</small>',
   footer:'MM Music — The developer adds the songs<br>Downloaded songs are stored inside the app only<br><a href="privacy.html">Privacy Policy</a>',
-  noLyrics:'No lyrics yet',editor:'🎵 Open Editor',about:'ℹ️ About App',close:'Close',dlAll:'Download all',
+  noLyrics:'No lyrics yet',editor:'🎵 Open Editor',about:'ℹ️ About App',close:'Close',dlAll:'Download all',notifAsk:'Get a notification when a new song arrives?',notifBtn:'🔔 Turn on notifications',notifOn:'🔔 Notifications on',notifFail:'Could not turn on notifications',
   loadFail:"<b>Couldn't load songs</b><br>Check your connection and reopen",
   notFound:'<b>Not found</b><br>Nothing matches "{q}"',
   noDl:"<b>Nothing downloaded yet</b><br>Tap a song's gold Download button to download it",
@@ -370,6 +371,7 @@ function applyLang(){
   $('footText').innerHTML=t('footer');
   $('npLyrHead').textContent='Lyrics';
   $('moreAbout').textContent=t('about');
+  $('moreNotif').textContent=t('notifBtn');
   $('moreClose').textContent=t('close');
   $('appDlTxt').textContent=t('appDl');
   $('appHelpT').textContent=t('appHelpT');
@@ -388,6 +390,45 @@ function $(id){return document.getElementById(id);}
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function driveId(u){var s=String(u||'').trim();var m=s.match(/\/file\/d\/([A-Za-z0-9_-]+)/)||s.match(/[?&]id=([A-Za-z0-9_-]+)/);if(m)return m[1];if(/^[A-Za-z0-9_-]{10,}$/.test(s))return s;return '';}
 var PROXY_AUDIO='https://mmmusic-proxy.vercel.app/audio?id=';
+var PROXY_BASE='https://mmmusic-proxy.vercel.app';
+var VAPID_PUBLIC_KEY='BLvThEj3rgrUcKThFny_IfBq8b2th16SAdhEEsdqq_PTUSiuaBpITYC-N4QE3noN2dxemYIlIK1oi_PRBNwg2do';
+function urlB64ToUint8Array(b64){
+  var p='='.repeat((4-b64.length%4)%4);
+  var b=(b64+p).replace(/-/g,'+').replace(/_/g,'/');
+  var raw=window.atob(b), out=new Uint8Array(raw.length);
+  for(var i=0;i<raw.length;i++) out[i]=raw.charCodeAt(i);
+  return out;
+}
+/* ---------- Web Push: subscribe this device for new-song notifications ---------- */
+function subscribePush(){
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)) return Promise.resolve(false);
+  return navigator.serviceWorker.ready.then(function(reg){
+    return reg.pushManager.getSubscription().then(function(sub){
+      if(sub) return sub;
+      return reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlB64ToUint8Array(VAPID_PUBLIC_KEY)});
+    });
+  }).then(function(sub){
+    if(!sub) return false;
+    return fetch(PROXY_BASE+'/api/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(sub)}).then(function(r){return r.ok;}).catch(function(){return false;}).then(function(ok){
+      if(ok){ try{localStorage.setItem('mmm_push_sub','1');}catch(e){} }
+      return ok;
+    });
+  }).catch(function(){ return false; });
+}
+function setupPush(){
+  if(!('Notification' in window)||!('serviceWorker' in navigator)||!('PushManager' in window)) return;
+  try{ if(localStorage.getItem('mmm_push_sub')) return; }catch(e){}
+  if(Notification.permission==='granted'){ subscribePush(); return; }
+  if(Notification.permission==='denied') return;
+  try{ if(localStorage.getItem('mmm_notif_asked')) return; }catch(e){}
+  /* Ask once: a small confirm is enough — the browser then shows its own permission prompt. */
+  setTimeout(function(){
+    try{localStorage.setItem('mmm_notif_asked','1');}catch(e){}
+    if(confirm(t('notifAsk'))){
+      Notification.requestPermission().then(function(p){ if(p==='granted') subscribePush(); });
+    }
+  }, 2500);
+}
 function audioUrl(u){var id=driveId(u);if(id)return PROXY_AUDIO+id;return u||'';}
 /* Fetch a whole audio file in small Range chunks (the proxy serves at most
    256 KB per response so a slow client never hits its time limit), then
@@ -850,6 +891,18 @@ function showAll(which){
 /* ---------- more menu ---------- */
 function openMore(){$('moreMenu').classList.add('open');}
 function closeMore(){$('moreMenu').classList.remove('open');}
+function enableNotif(){
+  closeMore();
+  if(!('Notification' in window)){ toast(t('notifFail')); return; }
+  if(Notification.permission==='granted'){
+    subscribePush().then(function(ok){ toast(ok?t('notifOn'):t('notifFail')); });
+    return;
+  }
+  Notification.requestPermission().then(function(p){
+    if(p==='granted'){ subscribePush().then(function(ok){ toast(ok?t('notifOn'):t('notifFail')); }); }
+    else { toast(t('notifFail')); }
+  });
+}
 function aboutApp(){closeMore();toast(t('aboutToast'));}
 
 /* ---------- download / offline ---------- */
@@ -927,6 +980,7 @@ try{
 $('npDl').innerHTML=DL_SVG;
 applyLang();
 loadSongs();
+setupPush();
 </script>
 </body>
 </html>

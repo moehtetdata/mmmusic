@@ -1,7 +1,7 @@
 /* MM Music service worker — app shell cache + in-app offline audio.
    Downloads are stored in this Cache only; nothing is ever written to the
    device's Downloads folder or File Manager. */
-var CACHE_NAME = 'mmmusic-offline-v2';
+var CACHE_NAME = 'mmmusic-offline-v3';
 var SHELL = ['./', 'index.html', 'sw.js', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', function (e) {
@@ -62,4 +62,31 @@ self.addEventListener('fetch', function (e) {
     );
   }
   // Everything else (API JSONP etc.): pass through to the network.
+});
+
+/* ---------- Web Push: new-song notifications ---------- */
+self.addEventListener('push', function (e) {
+  var data = {};
+  try { data = e.data ? e.data.json() : {}; } catch (err) {}
+  var title = data.title || 'MM Music';
+  var body = data.body || 'သီချင်းအသစ် ရောက်ပြီ!';
+  var url = data.url || '/';
+  e.waitUntil(self.registration.showNotification(title, {
+    body: body,
+    icon: 'icon-192.png',
+    badge: 'icon-192.png',
+    data: { url: url },
+    tag: 'mmmusic-new-song'
+  }));
+});
+
+self.addEventListener('notificationclick', function (e) {
+  e.notification.close();
+  var url = (e.notification.data && e.notification.data.url) || '/';
+  e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
+    for (var i = 0; i < list.length; i++) {
+      if ('focus' in list[i]) return list[i].focus();
+    }
+    if (clients.openWindow) return clients.openWindow(url);
+  }));
 });

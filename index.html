@@ -438,7 +438,7 @@ function ytSearch(q){
   var box=$('ytSection'), list=$('ytList');
   if(!q||q.length<2){ if(box)box.style.display='none'; if(list)list.innerHTML=''; return; }
   if(!YT_API_KEY||YT_API_KEY.indexOf('__')===0){ if(box)box.style.display='none'; return; }
-  fetch('https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoCategoryId=10&maxResults=10&q='+encodeURIComponent(q)+'&key='+YT_API_KEY)
+  fetch('https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoCategoryId=10&maxResults=50&q='+encodeURIComponent(q)+'&key='+YT_API_KEY)
     .then(function(r){ return r.json(); })
     .then(function(d){
       var items=(d&&d.items)||[];
